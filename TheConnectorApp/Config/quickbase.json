@@ -1,0 +1,38 @@
+{
+  "QuickbaseRealm": "your-realm.quickbase.com",
+  "Tables": [
+    {
+      "Name": "DPL",
+      "DBID": "bpw3pr8m9",
+      "ReportID": "126",
+
+      "FilterFieldId": 677,
+      "FilterOp": "CT"
+    },
+    {
+      "Name": "EVMx",
+      "DBID": "bqrdinusa",
+      "ReportID": "1",
+
+      "FilterFieldId": 34,
+      "FilterOp": "CT"
+    },
+    {
+      "Name": "MxOrder",
+      "DBID": "bratmjj65",
+      "ReportID": "",
+
+      "FilterFieldId": 149,
+      "FilterOp": "CT"
+    },
+    {
+      "Name": "PilotChecklist",
+      "DBID": "bu6764h8b",
+      "ReportID": "1",
+
+      "FilterFieldId": 39,
+      "FilterOp": "CT"
+    }
+  ]
+}
+

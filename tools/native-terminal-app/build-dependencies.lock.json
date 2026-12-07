@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "provenance": "New source-handoff build-input lock measured from restored packages and nuspec identities; not a retroactive claim about release build enforcement. Sources remain the pinned upstream NuGet.Config feeds.",
+  "packages": [
+    {
+      "id": "Appium.WebDriver",
+      "version": "3.0.0.2",
+      "path": "Appium.WebDriver.3.0.0.2/Appium.WebDriver.3.0.0.2.nupkg",
+      "length": 82959,
+      "sha256": "C67ADECE6BD5730036812AF29614A7E5699F048B8E0D261841F47D2007358702",
+      "scope": "native"
+    },
+    {
+      "id": "Castle.Core",
+      "version": "4.1.1",
+      "path": "Castle.Core.4.1.1/Castle.Core.4.1.1.nupkg",
+      "length": 644101,
+      "sha256": "C3F130D751103EC89A4EC24EC4F3C8BFA02C4D7CA70A865B68C79EDDAE5DEA45",
+      "scope": "native"
+    },
+    {
+      "id": "Microsoft.Debugging.Tools.PdbStr",
+      "version": "20220617.1556.0",
+      "path": "Microsoft.Debugging.Tools.PdbStr.20220617.1556.0/Microsoft.Debugging.Tools.PdbStr.20220617.1556.0.nupkg",
+      "length": 1802910,
+      "sha256": "B47504AD3B53DB727540E4FE201D996D5300B4A6212D0E15A6AD4B96B413F928",
+      "scope": "native"
+    },
+    {
+      "id": "Microsoft.Debugging.Tools.SrcTool",
+      "version": "20220617.1556.0",
+      "path": "Microsoft.Debugging.Tools.SrcTool.20220617.1556.0/Microsoft.Debugging.Tools.SrcTool.20220617.1556.0.nupkg",
+      "length": 110388,
+      "sha256": "E7EFBAC19621F708D66D878B19CE25FA41CE9123283B60929D2D79DD24E0864C",
+      "scope": "native"
+    },
+    {
+      "id": "Microsoft.Internal.PGO-Helpers.Cpp",
+      "version": "0.2.34",
+      "path": "Microsoft.Internal.PGO-Helpers.Cpp.0.2.34/Microsoft.Internal.PGO-Helpers.Cpp.0.2.34.nupkg",
+      "length": 587204,
+      "sha256": "92ACA6465E2CBE04B312D8255D15D7AF2E5CFCEEE59FC91194C1228283BFC453",
+      "scope": "native"
+    },
+    {
+      "id": "Microsoft.Internal.Windows.Terminal.ThemeHelpers",
+      "version": "0.8.250811004",
+      "path": "Microsoft.Internal.Windows.Terminal.ThemeHelpers.0.8.250811004/Microsoft.Internal.Windows.Terminal.ThemeHelpers.0.8.250811004.nupkg",
+      "length": 70501,
+      "sha256": "C70C34C5ED0B937A23285402396C3F23523496DCA59EDE2AADDC2914F6EA339D",
+      "scope": "native"
+    },
+    {
+      "id": "Microsoft.MSBuildCache.AzurePipelines",
+      "version": "0.1.283-preview",
+      "path": "Microsoft.MSBuildCache.AzurePipelines.0.1.283-preview/Microsoft.MSBuildCache.AzurePipelines.0.1.283-preview.nupkg",
+      "length": 19407901,
+      "sha256": "9A5A7815A175000B8C608D94727758F0C22A8E6D5F318515169CF9D003B36F82",
+      "scope": "native"
+    },
+    {
+      "id": "Microsoft.MSBuildCache.Local",
+      "version": "0.1.283-preview",
+      "path": "Microsoft.MSBuildCache.Local.0.1.283-preview/Microsoft.MSBuildCache.Local.0.1.283-preview.nupkg",
+      "length": 17444454,
+      "sha256": "732767CF82DC8D4E83790D9421C4C7BDBB7B5BBC6E9CA3BB2D3E79CB92DBED79",
+      "scope": "native"
+    },
+    {
+      "id": "Microsoft.MSBuildCache.SharedCompilation",
+      "version": "0.1.283-preview",
+      "path": "Microsoft.MSBuildCache.SharedCompilation.0.1.283-preview/Microsoft.MSBuildCache.SharedCompilation.0.1.283-preview.nupkg",
+      "length": 8313791,
+      "sha256": "40D947D33E2B31341870831B320DE4DB2926026E2E0DBDCB71099FAE1A876F34",
+      "scope": "native"
+    },
+    {
+      "id": "Microsoft.Taef",
+      "version": "10.93.240607003",
+      "path": "Microsoft.Taef.10.93.240607003/Microsoft.Taef.10.93.240607003.nupkg",
+      "length": 54026689,
+      "sha256": "2FEB5D39898D5D8BD734F5A51BE689B16273189F3C02353B6CB58FE6F638D942",
+      "scope": "native"
+    },
+    {
+      "id": "Microsoft.UI.Xaml",
+      "version": "2.8.4",
+      "path": "Microsoft.UI.Xaml.2.8.4/Microsoft.UI.Xaml.2.8.4.nupkg",
+      "length": 20127144,
+      "sha256": "486DBE1F271B31057EC01ECB7CE4DF3EEDAD11EFDC26569170FB128EE4A4E964",
+      "scope": "native"
+    },
+    {
+      "id": "Microsoft.VisualStudio.Setup.Configuration.Native",
+      "version": "2.3.2262",
+      "path": "Microsoft.VisualStudio.Setup.Configuration.Native.2.3.2262/Microsoft.VisualStudio.Setup.Configuration.Native.2.3.2262.nupkg",
+      "length": 29969,
+      "sha256": "43C2D1C5694A846D04D5F1CB3C3A8269EBAD3B0432954DA2948E53B33C5ED5FB",
+      "scope": "native"
+    },
+    {
+      "id": "Microsoft.Web.WebView2",
+      "version": "1.0.1661.34",
+      "path": "Microsoft.Web.WebView2.1.0.1661.34/Microsoft.Web.WebView2.1.0.1661.34.nupkg",
+      "length": 3083702,
+      "sha256": "BAD4C011C20AB68526C4C1448DA05A6297586806123019AC89387FC62F46C3CE",
+      "scope": "native"
+    },
+    {
+      "id": "Microsoft.Windows.CppWinRT",
+      "version": "2.0.250303.1",
+      "path": "Microsoft.Windows.CppWinRT.2.0.250303.1/Microsoft.Windows.CppWinRT.2.0.250303.1.nupkg",
+      "length": 611542,
+      "sha256": "955E3051B35DB1C00177ED14AB6B7B995C3B32A53FDB6C184EA53B1DBA66E439",
+      "scope": "native"
+    },
+    {
+      "id": "Microsoft.Windows.ImplementationLibrary",
+      "version": "1.0.240122.1",
+      "path": "Microsoft.Windows.ImplementationLibrary.1.0.240122.1/Microsoft.Windows.ImplementationLibrary.1.0.240122.1.nupkg",
+      "length": 348923,
+      "sha256": "2762643E7865C42AC60D809FE951A813AE10960141E56BB74AD28843F2D6B5C1",
+      "scope": "native"
+    },
+    {
+      "id": "Microsoft.WindowsPackageManager.ComInterop",
+      "version": "1.8.1911",
+      "path": "Microsoft.WindowsPackageManager.ComInterop.1.8.1911/Microsoft.WindowsPackageManager.ComInterop.1.8.1911.nupkg",
+      "length": 436103,
+      "sha256": "9B8A8A5186A554E56FCB7997B6EA48F3432813C0945A2D9BA60930D1241CFE2B",
+      "scope": "native"
+    },
+    {
+      "id": "Newtonsoft.Json",
+      "version": "13.0.1",
+      "path": "Newtonsoft.Json.13.0.1/Newtonsoft.Json.13.0.1.nupkg",
+      "length": 2065787,
+      "sha256": "2B6B52556E27E1B7913F33EEDEB95568110C746BD64AFFF74357F1683878323A",
+      "scope": "native"
+    },
+    {
+      "id": "Selenium.Support",
+      "version": "3.5.0",
+      "path": "Selenium.Support.3.5.0/Selenium.Support.3.5.0.nupkg",
+      "length": 94052,
+      "sha256": "0716656AE84C72CC31595EE2F06BF1F59311B96F813F9ADA3D31D7F7F72FFB82",
+      "scope": "native"
+    },
+    {
+      "id": "Selenium.WebDriver",
+      "version": "3.5.0",
+      "path": "Selenium.WebDriver.3.5.0/Selenium.WebDriver.3.5.0.nupkg",
+      "length": 2256909,
+      "sha256": "79C41EB770A8728A15DDF27C7AC41CA433597983AC37E4DB7746A52E16CEC876",
+      "scope": "native"
+    },
+    {
+      "id": "StyleCop.Analyzers",
+      "version": "1.1.118",
+      "path": "stylecop.analyzers/1.1.118/stylecop.analyzers.1.1.118.nupkg",
+      "length": 377566,
+      "sha256": "0A30B57F9CF4B0FD7917A15E5EA2033AD64B1EA8239904F3A6C22B464C574442",
+      "scope": "wpf"
+    },
+    {
+      "id": "vswhere",
+      "version": "2.6.7",
+      "path": "vswhere.2.6.7/vswhere.2.6.7.nupkg",
+      "length": 254870,
+      "sha256": "933307F5335EC44C464AEB645C7216A7275782395B77E2FE1FC39C6B522C9340",
+      "scope": "native"
+    }
+  ]
+}

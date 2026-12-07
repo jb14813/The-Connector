@@ -1,0 +1,3 @@
+connector-host.patch -text whitespace=-trailing-space
+licenses/** -text whitespace=-trailing-space
+source-inputs/** -text whitespace=-trailing-space

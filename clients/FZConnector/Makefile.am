@@ -1,0 +1,6 @@
+ACLOCAL_AMFLAGS = -I m4
+
+AUTOMAKE_OPTIONS = 1.6
+
+SUBDIRS = . src data
+

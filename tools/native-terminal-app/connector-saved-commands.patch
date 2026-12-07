@@ -1,0 +1,166 @@
+diff --git a/src/cascadia/TerminalApp/TabManagement.cpp b/src/cascadia/TerminalApp/TabManagement.cpp
+index 347b7b8..5d7b51b 100644
+--- a/src/cascadia/TerminalApp/TabManagement.cpp
++++ b/src/cascadia/TerminalApp/TabManagement.cpp
+@@ -1095,6 +1095,7 @@ namespace winrt::TerminalApp::implementation
+             {
+                 const auto tab{ _tabs.GetAt(selectedIndex) };
+                 _UpdatedSelectedTab(tab);
++                _RefreshSavedCommandsState();
+             }
+         }
+     }
+diff --git a/src/cascadia/TerminalApp/TerminalPage.cpp b/src/cascadia/TerminalApp/TerminalPage.cpp
+index 47dfa51..ef07581 100644
+--- a/src/cascadia/TerminalApp/TerminalPage.cpp
++++ b/src/cascadia/TerminalApp/TerminalPage.cpp
+@@ -33,6 +33,7 @@ namespace ConnectorPolicy = ::Microsoft::Terminal::ConnectorPolicy;
+ #include "RenameWindowRequestedArgs.g.cpp"
+ #include "RequestMoveContentArgs.g.cpp"
+ #include "TerminalPage.g.cpp"
++#include "ConnectorSavedCommandsPane.h"
+ 
+ using namespace winrt;
+ using namespace winrt::Microsoft::Management::Deployment;
+@@ -341,6 +342,28 @@ namespace winrt::TerminalApp::implementation
+         _tabView = _tabRow.TabView();
+         _rearranging = false;
+ 
++        const auto savedCommandsPath = std::filesystem::path{CascadiaSettings::SettingsPath().c_str()}.parent_path() / L"saved-commands.json";
++        _savedCommands = std::make_shared<ConnectorSavedCommandsPane>(savedCommandsPath,
++            [weak = get_weak()](const winrt::hstring& text) {
++                const auto page = weak.get();
++                return page && page->_PasteSavedCommand(text);
++            },
++            [weak = get_weak()] {
++                const auto page = weak.get();
++                return page && page->_CanPasteSavedCommand();
++            },
++            [weak = get_weak()](ContentDialog dialog) -> winrt::Windows::Foundation::IAsyncOperation<ContentDialogResult> {
++                if (const auto page = weak.get())
++                    if (const auto presenter = page->DialogPresenter()) co_return co_await presenter.ShowDialog(dialog);
++                co_return ContentDialogResult::None;
++            });
++        _savedCommands->Initialize();
++        SavedCommandsHost().Child(_savedCommands->Root());
++        _savedCommands->Root().KeyDown({get_weak(), &TerminalPage::_KeyDownHandler});
++        SavedCommandsLayout().SizeChanged([weak = get_weak()](auto&&, const WUX::SizeChangedEventArgs& args) {
++            if (const auto page = weak.get()) page->_savedCommands->SetAvailableWidth(args.NewSize().Width);
++        });
++
+         const auto canDragDrop = CanDragDrop();
+ 
+         _tabView.CanReorderTabs(canDragDrop);
+@@ -1780,6 +1803,30 @@ namespace winrt::TerminalApp::implementation
+         return nullptr;
+     }
+ 
++    bool TerminalPage::_CanPasteSavedCommand() const
++    {
++        const auto control = _GetActiveControl();
++        return control && control.ConnectionState() == ConnectionState::Connected && !control.ReadOnly();
++    }
++
++    bool TerminalPage::_PasteSavedCommand(const winrt::hstring& text)
++    {
++        if (!::Microsoft::Terminal::SavedCommands::IsPasteable(winrt::to_string(text))) return false;
++        const auto control = _GetActiveControl();
++        if (!control || control.ConnectionState() != ConnectionState::Connected || control.ReadOnly()) return false;
++        // Send only the validated single line. Never synthesize Enter, a newline,
++        // clipboard paste, or another shell action here.
++        control.PreviewInput(winrt::hstring{});
++        control.RawWriteString(text);
++        control.Focus(WUX::FocusState::Programmatic);
++        return true;
++    }
++
++    void TerminalPage::_RefreshSavedCommandsState()
++    {
++        if (_savedCommands) _savedCommands->RefreshState();
++    }
++
+     CommandPalette TerminalPage::LoadCommandPalette()
+     {
+         if (const auto p = CommandPaletteElement())
+@@ -2266,7 +2313,8 @@ namespace winrt::TerminalApp::implementation
+         {
+             if (const auto tabImpl{ _GetFocusedTabImpl() })
+             {
+-                return tabImpl->CalcSnappedDimension(widthOrHeight, dimension);
++                const auto sidebarWidth = widthOrHeight && _savedCommands ? static_cast<float>(_savedCommands->WidthForWindow(dimension) + 1) : 0.0f;
++                return sidebarWidth + tabImpl->CalcSnappedDimension(widthOrHeight, std::max(0.0f, dimension - sidebarWidth));
+             }
+         }
+         return dimension;
+@@ -3928,7 +3976,11 @@ namespace winrt::TerminalApp::implementation
+     {
+         const auto weak = get_weak();
+         co_await wil::resume_foreground(Dispatcher());
+-        if (const auto self = weak.get()) self->_adjustProcessPriorityThrottled->Run();
++        if (const auto self = weak.get())
++        {
++            self->_adjustProcessPriorityThrottled->Run();
++            self->_RefreshSavedCommandsState();
++        }
+     }
+ 
+     // Method Description:
+diff --git a/src/cascadia/TerminalApp/TerminalPage.h b/src/cascadia/TerminalApp/TerminalPage.h
+index 696d633..a2aea2e 100644
+--- a/src/cascadia/TerminalApp/TerminalPage.h
++++ b/src/cascadia/TerminalApp/TerminalPage.h
+@@ -33,6 +33,7 @@ namespace Microsoft::Terminal::Core
+ namespace winrt::TerminalApp::implementation
+ {
+     struct TerminalSettingsCache;
++    class ConnectorSavedCommandsPane;
+ 
+     inline constexpr uint32_t DefaultRowsToScroll{ 3 };
+     inline constexpr std::wstring_view TabletInputServiceKey{ L"TabletInputService" };
+@@ -213,6 +214,10 @@ namespace winrt::TerminalApp::implementation
+ 
+     private:
+         friend struct TerminalPageT<TerminalPage>; // for Xaml to bind events
++        std::shared_ptr<ConnectorSavedCommandsPane> _savedCommands;
++        bool _CanPasteSavedCommand() const;
++        bool _PasteSavedCommand(const winrt::hstring& text);
++        void _RefreshSavedCommandsState();
+         std::optional<HWND> _hostingHwnd;
+ 
+         // If you add controls here, but forget to null them either here or in
+diff --git a/src/cascadia/TerminalApp/TerminalPage.xaml b/src/cascadia/TerminalApp/TerminalPage.xaml
+index 296740f..3d19207 100644
+--- a/src/cascadia/TerminalApp/TerminalPage.xaml
++++ b/src/cascadia/TerminalApp/TerminalPage.xaml
+@@ -56,13 +56,24 @@
+             </mux:InfoBar>
+         </StackPanel>
+ 
+-        <Grid x:Name="TabContent"
+-              Grid.Row="2"
+-              HorizontalAlignment="Stretch"
+-              VerticalAlignment="Stretch">
+-            <Grid.Background>
+-                <ImageBrush />
+-            </Grid.Background>
++        <Grid x:Name="SavedCommandsLayout" Grid.Row="2">
++            <Grid.ColumnDefinitions>
++                <ColumnDefinition Width="*" />
++                <ColumnDefinition Width="Auto" />
++            </Grid.ColumnDefinitions>
++            <Grid x:Name="TabContent"
++                  HorizontalAlignment="Stretch"
++                  VerticalAlignment="Stretch">
++                <Grid.Background>
++                    <ImageBrush />
++                </Grid.Background>
++            </Grid>
++            <Border x:Name="SavedCommandsHost"
++                    Grid.Column="1"
++                    Background="{ThemeResource SettingsUiTabBrush}"
++                    BackgroundSizing="OuterBorderEdge"
++                    BorderBrush="{ThemeResource SystemControlForegroundBaseLowBrush}"
++                    BorderThickness="1,0,0,0" />
+         </Grid>
+ 
+         <!--

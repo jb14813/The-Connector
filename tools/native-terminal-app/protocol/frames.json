@@ -1,0 +1,438 @@
+{
+  "schemaVersion": 1,
+  "description": "Hand-specified SHL1 fixtures. Canonical UUID order; InputText ends in high surrogate, OutputText starts low surrogate. Header association matrix confirmed by controller.",
+  "frames": [
+    {
+      "name": "ClientHello",
+      "valid": true,
+      "headerValid": true,
+      "kind": 1,
+      "payloadLength": 0,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "00000000-0000-0000-0000-000000000000",
+      "generation": "0",
+      "invalidationRevision": "0",
+      "openRequestId": "0",
+      "textOffset": "0",
+      "hex": "53484c3101000100000000000000000000112233445566778899aabbccddeeff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "ServerWelcome",
+      "valid": true,
+      "headerValid": true,
+      "kind": 2,
+      "payloadLength": 16,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "00000000-0000-0000-0000-000000000000",
+      "generation": "0",
+      "invalidationRevision": "0",
+      "openRequestId": "0",
+      "textOffset": "0",
+      "hex": "53484c3101000200100000000000000000112233445566778899aabbccddeeff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffeeddccbbaa99887766554433221100"
+    },
+    {
+      "name": "Availability",
+      "valid": true,
+      "headerValid": true,
+      "kind": 3,
+      "payloadLength": 8,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "00000000-0000-0000-0000-000000000000",
+      "generation": "72623859790382856",
+      "invalidationRevision": "1230066625199609624",
+      "openRequestId": "0",
+      "textOffset": "0",
+      "hex": "53484c3101000300080000000000000000112233445566778899aabbccddeeff0000000000000000000000000000000008070605040302011817161514131211000000000000000000000000000000000100000002000000"
+    },
+    {
+      "name": "PresentWindow",
+      "valid": true,
+      "headerValid": true,
+      "kind": 4,
+      "payloadLength": 0,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "00000000-0000-0000-0000-000000000000",
+      "generation": "0",
+      "invalidationRevision": "0",
+      "openRequestId": "0",
+      "textOffset": "0",
+      "hex": "53484c3101000400000000000000000000112233445566778899aabbccddeeff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "OpenRequest",
+      "valid": true,
+      "headerValid": true,
+      "kind": 5,
+      "payloadLength": 8,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "00000000-0000-0000-0000-000000000000",
+      "generation": "72623859790382856",
+      "invalidationRevision": "1230066625199609624",
+      "openRequestId": "2387509390608836392",
+      "textOffset": "0",
+      "hex": "53484c3101000500080000000000000000112233445566778899aabbccddeeff0000000000000000000000000000000008070605040302011817161514131211282726252423222100000000000000005000000018000000"
+    },
+    {
+      "name": "OpenResult",
+      "valid": true,
+      "headerValid": true,
+      "kind": 6,
+      "payloadLength": 4,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "10213243-5465-7687-98a9-bacbdcedfe0f",
+      "generation": "72623859790382856",
+      "invalidationRevision": "1230066625199609624",
+      "openRequestId": "2387509390608836392",
+      "textOffset": "0",
+      "hex": "53484c3101000600040000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f080706050403020118171615141312112827262524232221000000000000000000000000"
+    },
+    {
+      "name": "SessionReady",
+      "valid": true,
+      "headerValid": true,
+      "kind": 7,
+      "payloadLength": 0,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "10213243-5465-7687-98a9-bacbdcedfe0f",
+      "generation": "72623859790382856",
+      "invalidationRevision": "1230066625199609624",
+      "openRequestId": "2387509390608836392",
+      "textOffset": "0",
+      "hex": "53484c3101000700000000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f0807060504030201181716151413121128272625242322210000000000000000"
+    },
+    {
+      "name": "SessionEnded",
+      "valid": true,
+      "headerValid": true,
+      "kind": 8,
+      "payloadLength": 8,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "10213243-5465-7687-98a9-bacbdcedfe0f",
+      "generation": "72623859790382856",
+      "invalidationRevision": "1230066625199609624",
+      "openRequestId": "2387509390608836392",
+      "textOffset": "0",
+      "hex": "53484c3101000800080000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f08070605040302011817161514131211282726252423222100000000000000000100000000000000"
+    },
+    {
+      "name": "InputText",
+      "valid": true,
+      "headerValid": true,
+      "kind": 9,
+      "payloadLength": 6,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "10213243-5465-7687-98a9-bacbdcedfe0f",
+      "generation": "72623859790382856",
+      "invalidationRevision": "1230066625199609624",
+      "openRequestId": "2387509390608836392",
+      "textOffset": "3",
+      "hex": "53484c3101000900060000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f0807060504030201181716151413121128272625242322210300000000000000410000003dd8"
+    },
+    {
+      "name": "InputAccepted",
+      "valid": true,
+      "headerValid": true,
+      "kind": 10,
+      "payloadLength": 0,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "10213243-5465-7687-98a9-bacbdcedfe0f",
+      "generation": "72623859790382856",
+      "invalidationRevision": "1230066625199609624",
+      "openRequestId": "2387509390608836392",
+      "textOffset": "3",
+      "hex": "53484c3101000a00000000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f0807060504030201181716151413121128272625242322210300000000000000"
+    },
+    {
+      "name": "Resize",
+      "valid": true,
+      "headerValid": true,
+      "kind": 11,
+      "payloadLength": 8,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "10213243-5465-7687-98a9-bacbdcedfe0f",
+      "generation": "72623859790382856",
+      "invalidationRevision": "1230066625199609624",
+      "openRequestId": "2387509390608836392",
+      "textOffset": "0",
+      "hex": "53484c3101000b00080000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f08070605040302011817161514131211282726252423222100000000000000005000000018000000"
+    },
+    {
+      "name": "CloseSession",
+      "valid": true,
+      "headerValid": true,
+      "kind": 12,
+      "payloadLength": 0,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "10213243-5465-7687-98a9-bacbdcedfe0f",
+      "generation": "72623859790382856",
+      "invalidationRevision": "1230066625199609624",
+      "openRequestId": "2387509390608836392",
+      "textOffset": "0",
+      "hex": "53484c3101000c00000000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f0807060504030201181716151413121128272625242322210000000000000000"
+    },
+    {
+      "name": "CancelOpen",
+      "valid": true,
+      "headerValid": true,
+      "kind": 13,
+      "payloadLength": 0,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "00000000-0000-0000-0000-000000000000",
+      "generation": "72623859790382856",
+      "invalidationRevision": "1230066625199609624",
+      "openRequestId": "2387509390608836392",
+      "textOffset": "0",
+      "hex": "53484c3101000d00000000000000000000112233445566778899aabbccddeeff000000000000000000000000000000000807060504030201181716151413121128272625242322210000000000000000"
+    },
+    {
+      "name": "OutputText",
+      "valid": true,
+      "headerValid": true,
+      "kind": 14,
+      "payloadLength": 6,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "10213243-5465-7687-98a9-bacbdcedfe0f",
+      "generation": "72623859790382856",
+      "invalidationRevision": "1230066625199609624",
+      "openRequestId": "2387509390608836392",
+      "textOffset": "3",
+      "hex": "53484c3101000e00060000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f080706050403020118171615141312112827262524232221030000000000000000de00004200"
+    },
+    {
+      "name": "OutputConsumed",
+      "valid": true,
+      "headerValid": true,
+      "kind": 15,
+      "payloadLength": 0,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "10213243-5465-7687-98a9-bacbdcedfe0f",
+      "generation": "72623859790382856",
+      "invalidationRevision": "1230066625199609624",
+      "openRequestId": "2387509390608836392",
+      "textOffset": "3",
+      "hex": "53484c3101000f00000000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f0807060504030201181716151413121128272625242322210300000000000000"
+    },
+    {
+      "name": "CloseCompanion",
+      "valid": true,
+      "headerValid": true,
+      "kind": 16,
+      "payloadLength": 4,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "00000000-0000-0000-0000-000000000000",
+      "generation": "0",
+      "invalidationRevision": "0",
+      "openRequestId": "0",
+      "textOffset": "0",
+      "hex": "53484c3101001000040000000000000000112233445566778899aabbccddeeff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000"
+    },
+    {
+      "name": "bad-magic",
+      "valid": false,
+      "headerValid": false,
+      "hex": "00484c3101000100000000000000000000112233445566778899aabbccddeeff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "unknown-version",
+      "valid": false,
+      "headerValid": false,
+      "hex": "53484c3102000100000000000000000000112233445566778899aabbccddeeff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "unknown-kind",
+      "valid": false,
+      "headerValid": false,
+      "hex": "53484c3101001100000000000000000000112233445566778899aabbccddeeff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "reserved-header",
+      "valid": false,
+      "headerValid": false,
+      "hex": "53484c3101000100000000000100000000112233445566778899aabbccddeeff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "zero-launch",
+      "valid": false,
+      "headerValid": false,
+      "hex": "53484c3101000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "process-session",
+      "valid": false,
+      "headerValid": false,
+      "hex": "53484c3101000100000000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "process-generation",
+      "valid": false,
+      "headerValid": false,
+      "hex": "53484c3101000100000000000000000000112233445566778899aabbccddeeff000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "process-revision",
+      "valid": false,
+      "headerValid": false,
+      "hex": "53484c3101000100000000000000000000112233445566778899aabbccddeeff000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "process-request",
+      "valid": false,
+      "headerValid": false,
+      "hex": "53484c3101000100000000000000000000112233445566778899aabbccddeeff000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000"
+    },
+    {
+      "name": "nonstream-offset",
+      "valid": false,
+      "headerValid": false,
+      "hex": "53484c3101000500080000000000000000112233445566778899aabbccddeeff0000000000000000000000000000000008070605040302011817161514131211282726252423222101000000000000005000000018000000"
+    },
+    {
+      "name": "missing-request",
+      "valid": false,
+      "headerValid": false,
+      "hex": "53484c3101000500080000000000000000112233445566778899aabbccddeeff0000000000000000000000000000000008070605040302011817161514131211000000000000000000000000000000005000000018000000"
+    },
+    {
+      "name": "zero-session",
+      "valid": false,
+      "headerValid": false,
+      "hex": "53484c3101000700000000000000000000112233445566778899aabbccddeeff000000000000000000000000000000000807060504030201181716151413121128272625242322210000000000000000"
+    },
+    {
+      "name": "openrequest-session",
+      "valid": false,
+      "headerValid": false,
+      "hex": "53484c3101000500080000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f08070605040302011817161514131211282726252423222100000000000000005000000018000000"
+    },
+    {
+      "name": "excessive-control",
+      "valid": false,
+      "headerValid": false,
+      "hex": "53484c3101000100010100000000000000112233445566778899aabbccddeeff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "excessive-text",
+      "valid": false,
+      "headerValid": false,
+      "hex": "53484c3101000900022000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f0807060504030201181716151413121128272625242322210300000000000000410000003dd8"
+    },
+    {
+      "name": "odd-text",
+      "valid": false,
+      "headerValid": false,
+      "hex": "53484c3101000900050000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f0807060504030201181716151413121128272625242322210300000000000000410000003dd8"
+    },
+    {
+      "name": "wrong-fixed-length",
+      "valid": false,
+      "headerValid": false,
+      "hex": "53484c3101000500040000000000000000112233445566778899aabbccddeeff0000000000000000000000000000000008070605040302011817161514131211282726252423222100000000000000005000000018000000"
+    },
+    {
+      "name": "invalid-available",
+      "valid": false,
+      "headerValid": true,
+      "hex": "53484c3101000300080000000000000000112233445566778899aabbccddeeff0000000000000000000000000000000008070605040302011817161514131211000000000000000000000000000000000200000002000000"
+    },
+    {
+      "name": "invalid-count",
+      "valid": false,
+      "headerValid": true,
+      "hex": "53484c3101000300080000000000000000112233445566778899aabbccddeeff0000000000000000000000000000000008070605040302011817161514131211000000000000000000000000000000000100000004000000"
+    },
+    {
+      "name": "zero-columns",
+      "valid": false,
+      "headerValid": true,
+      "hex": "53484c3101000500080000000000000000112233445566778899aabbccddeeff0000000000000000000000000000000008070605040302011817161514131211282726252423222100000000000000000000000018000000"
+    },
+    {
+      "name": "excessive-rows",
+      "valid": false,
+      "headerValid": true,
+      "hex": "53484c3101000b00080000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f08070605040302011817161514131211282726252423222100000000000000005000000001100000"
+    },
+    {
+      "name": "unknown-open-result",
+      "valid": false,
+      "headerValid": true,
+      "hex": "53484c3101000600040000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f080706050403020118171615141312112827262524232221000000000000000004000000"
+    },
+    {
+      "name": "failure-with-session",
+      "valid": false,
+      "headerValid": true,
+      "hex": "53484c3101000600040000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f080706050403020118171615141312112827262524232221000000000000000001000000"
+    },
+    {
+      "name": "unknown-end",
+      "valid": false,
+      "headerValid": true,
+      "hex": "53484c3101000800080000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f08070605040302011817161514131211282726252423222100000000000000000b00000000000000"
+    },
+    {
+      "name": "invalid-discard",
+      "valid": false,
+      "headerValid": true,
+      "hex": "53484c3101000800080000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f08070605040302011817161514131211282726252423222100000000000000000100020000000000"
+    },
+    {
+      "name": "reserved-end",
+      "valid": false,
+      "headerValid": true,
+      "hex": "53484c3101000800080000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f08070605040302011817161514131211282726252423222100000000000000000100000001000000"
+    },
+    {
+      "name": "unknown-stop",
+      "valid": false,
+      "headerValid": true,
+      "hex": "53484c3101001000040000000000000000112233445566778899aabbccddeeff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000"
+    },
+    {
+      "name": "truncated-header",
+      "valid": false,
+      "headerValid": false,
+      "hex": "53484c3101000100000000000000000000112233445566778899aabbccddeeff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "truncated-payload",
+      "valid": false,
+      "headerValid": true,
+      "hex": "53484c3101000500080000000000000000112233445566778899aabbccddeeff00000000000000000000000000000000080706050403020118171615141312112827262524232221000000000000000050000000180000"
+    },
+    {
+      "name": "extra-payload",
+      "valid": false,
+      "headerValid": true,
+      "hex": "53484c3101000100000000000000000000112233445566778899aabbccddeeff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "empty-input",
+      "valid": true,
+      "headerValid": true,
+      "kind": 9,
+      "payloadLength": 0,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "10213243-5465-7687-98a9-bacbdcedfe0f",
+      "generation": "72623859790382856",
+      "invalidationRevision": "1230066625199609624",
+      "openRequestId": "2387509390608836392",
+      "textOffset": "3",
+      "hex": "53484c3101000900000000000000000000112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f0807060504030201181716151413121128272625242322210300000000000000"
+    },
+    {
+      "name": "open-unavailable",
+      "valid": true,
+      "headerValid": true,
+      "kind": 6,
+      "payloadLength": 4,
+      "launchId": "00112233-4455-6677-8899-aabbccddeeff",
+      "sessionId": "00000000-0000-0000-0000-000000000000",
+      "generation": "72623859790382856",
+      "invalidationRevision": "1230066625199609624",
+      "openRequestId": "2387509390608836392",
+      "textOffset": "0",
+      "hex": "53484c3101000600040000000000000000112233445566778899aabbccddeeff00000000000000000000000000000000080706050403020118171615141312112827262524232221000000000000000001000000"
+    }
+  ]
+}

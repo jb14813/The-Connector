@@ -1,0 +1,26 @@
+[CmdletBinding()]
+param([Parameter(Mandatory)][string]$EvidenceName)
+$ErrorActionPreference = 'Stop'
+$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+$source = Join-Path $root 'artifacts/wt790'
+$lock = Get-Content (Join-Path $root 'tools/native-terminal-app/source.lock.json') -Raw | ConvertFrom-Json
+foreach ($tool in @($lock.tools.msbuild,$lock.tools.compilerHostX86)) {
+    if ((Get-FileHash -LiteralPath $tool.path).Hash -cne $tool.sha256) { throw 'Locked native app tool differs' }
+}
+$evidence = Join-Path $root "artifacts/native-terminal-7.9.0/$EvidenceName"
+if (Test-Path -LiteralPath $evidence) { throw 'Evidence directory already exists' }
+New-Item -ItemType Directory -Path $evidence | Out-Null
+$appBuildPreviousArchitecture = [Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITECTURE','Process')
+try {
+    [Environment]::SetEnvironmentVariable('PROCESSOR_ARCHITECTURE','x86','Process')
+    foreach ($step in @(
+        @{ Project='TerminalSettingsModel/Microsoft.Terminal.Settings.ModelLib.vcxproj'; Log='model' },
+        @{ Project='TerminalApp/TerminalAppLib.vcxproj'; Log='app-lib' },
+        @{ Project='TerminalApp/dll/TerminalApp.vcxproj'; Log='build' }
+    )) {
+        & $lock.tools.msbuild.path "$source/src/cascadia/$($step.Project)" /t:Build /p:Configuration=Release /p:Platform=x64 "/p:SolutionDir=$source\" /p:BuildProjectReferences=false "/p:VCToolsVersion=$($lock.vcToolsVersion)" "/p:WindowsTargetPlatformVersion=$($lock.windowsTargetPlatformVersion)" "/p:CLToolPath=$(Split-Path $lock.tools.compilerHostX86.path -Parent)" /p:CLToolExe=cl.exe /m:1 /nr:false "/bl:$evidence/$($step.Log).binlog" 2>&1 | Tee-Object "$evidence/$($step.Log).log"
+        if ($LASTEXITCODE -ne 0) { throw "Native app build failed: $($step.Project)" }
+    }
+} finally {
+    [Environment]::SetEnvironmentVariable('PROCESSOR_ARCHITECTURE',$appBuildPreviousArchitecture,'Process')
+}

@@ -1,0 +1,29 @@
+diff --git a/src/cascadia/TerminalApp/TerminalPage.h b/src/cascadia/TerminalApp/TerminalPage.h
+--- a/src/cascadia/TerminalApp/TerminalPage.h
++++ b/src/cascadia/TerminalApp/TerminalPage.h
+@@ -22,6 +22,7 @@ namespace TerminalAppLocalTests
+ {
+     class TabTests;
+     class SettingsTests;
++    class ConnectorTransferTests;
+ }
+ 
+ namespace Microsoft::Terminal::Core
+@@ -575,5 +576,6 @@ namespace winrt::TerminalApp::implementation
+ 
+         friend class TerminalAppLocalTests::TabTests;
+         friend class TerminalAppLocalTests::SettingsTests;
++        friend class TerminalAppLocalTests::ConnectorTransferTests;
+     };
+ }
+diff --git a/src/cascadia/LocalTests_TerminalApp/TerminalApp.LocalTests.vcxproj b/src/cascadia/LocalTests_TerminalApp/TerminalApp.LocalTests.vcxproj
+--- a/src/cascadia/LocalTests_TerminalApp/TerminalApp.LocalTests.vcxproj
++++ b/src/cascadia/LocalTests_TerminalApp/TerminalApp.LocalTests.vcxproj
+@@ -42,6 +42,7 @@
+     <ClCompile Include="CommandlineTest.cpp" />
+     <ClCompile Include="SettingsTests.cpp" />
+     <ClCompile Include="TabTests.cpp" />
++    <ClCompile Include="ConnectorTransferTests.cpp" />
+ 	<ClCompile Include="FilteredCommandTests.cpp" />
+     <ClCompile Include="pch.cpp">
+       <PrecompiledHeader>Create</PrecompiledHeader>

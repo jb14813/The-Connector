@@ -1,0 +1,1479 @@
+diff --git a/src/cascadia/TerminalApp/ContentManager.h b/src/cascadia/TerminalApp/ContentManager.h
+index 2bbebd7..e7dd7ac 100644
+--- a/src/cascadia/TerminalApp/ContentManager.h
++++ b/src/cascadia/TerminalApp/ContentManager.h
+@@ -25,10 +25,28 @@ Abstract:
+ #pragma once
+ 
+ #include "ContentManager.g.h"
++#include "../TerminalConnection/ConnectorConnection.h"
+ 
+ #include <inc/cppwinrt_utils.h>
++namespace TerminalAppLocalTests { class ConnectorTransferTests; }
+ namespace winrt::TerminalApp::implementation
+ {
++    struct TerminalPage;
++    struct ConnectorMoveIdentity
++    {
++        Connector::Shell::ConnectorConnectionIdentity Connection;
++        uint64_t ContentId{};
++    };
++
++    struct SourceRestoration
++    {
++        winrt::weak_ref<winrt::TerminalApp::TerminalPage> Page;
++        winrt::TerminalApp::Tab SourceTab{ nullptr };
++        Microsoft::Terminal::Settings::Model::Profile Profile{ nullptr };
++        uint32_t Index{};
++        winrt::TerminalApp::Tab SelectedTab{ nullptr };
++    };
++
+     struct ContentManager : ContentManagerT<ContentManager>
+     {
+     public:
+@@ -39,8 +57,45 @@ namespace winrt::TerminalApp::implementation
+         Microsoft::Terminal::Control::ControlInteractivity TryLookupCore(uint64_t id);
+ 
+         void Detach(const Microsoft::Terminal::Control::TermControl& control);
++        bool ValidateMove(winrt::guid token, winrt::TerminalApp::ConnectorMoveIdentity identity) noexcept;
++        bool CommitMove(winrt::guid token, winrt::TerminalApp::ConnectorMoveIdentity identity) noexcept;
++        void RollbackMove(winrt::guid token) noexcept { _RollbackMove(token); }
++        void InvalidateMoves(bool contextClosed) noexcept { _InvalidateMoves(contextClosed); }
+ 
+     private:
++        friend struct TerminalPage;
++        friend class ::TerminalAppLocalTests::ConnectorTransferTests;
++
++        winrt::guid _RetainMove(const Microsoft::Terminal::Control::TermControl& control,
++                               const ConnectorMoveIdentity& identity, SourceRestoration source);
++        bool _CommitMove(winrt::guid token) noexcept;
++        void _RollbackMove(winrt::guid token) noexcept;
++        void _InvalidateMoves(bool contextClosed) noexcept;
++        bool _CancelMovesForTab(const winrt::TerminalApp::Tab& tab) noexcept;
++        void _FinishMove(winrt::guid token, bool restoreSource) noexcept;
++        void _EndMoveMutation(winrt::guid token) noexcept;
++
++        enum class MovePhase { Retained, Adopting, Adopted, Canceled, Finishing };
++        struct RetainedMove
++        {
++            winrt::guid Token{};
++            ConnectorMoveIdentity Identity;
++            SourceRestoration Source;
++            Microsoft::Terminal::Control::ControlInteractivity Core{ nullptr };
++            Microsoft::Terminal::TerminalConnection::ITerminalConnection Connection{ nullptr };
++            Microsoft::Terminal::Control::TermControl SourceControl{ nullptr };
++            winrt::weak_ref<winrt::TerminalApp::TerminalPage> Target;
++            winrt::TerminalApp::Tab TargetTab{ nullptr };
++            Microsoft::Terminal::Control::TermControl TargetControl{ nullptr };
++            MovePhase Phase{ MovePhase::Retained };
++            bool Detached{};
++            bool Mutating{};
++            bool RestoreSource{ true };
++            wil::unique_handle LayoutReady;
++        };
++        std::shared_ptr<RetainedMove> _FindMove(winrt::guid token) const;
++        std::unordered_map<winrt::guid, std::shared_ptr<RetainedMove>> _moves;
++        const DWORD _uiThreadId = GetCurrentThreadId();
+         std::unordered_map<uint64_t, Microsoft::Terminal::Control::ControlInteractivity> _content;
+ 
+         void _closedHandler(const winrt::Windows::Foundation::IInspectable& sender,
+diff --git a/src/cascadia/TerminalApp/ContentManager.cpp b/src/cascadia/TerminalApp/ContentManager.cpp
+index df818d0..65fd9de 100644
+--- a/src/cascadia/TerminalApp/ContentManager.cpp
++++ b/src/cascadia/TerminalApp/ContentManager.cpp
+@@ -4,6 +4,10 @@
+ #include "pch.h"
+ #include "ContentManager.h"
+ #include "ContentManager.g.cpp"
++#include "ConnectorMoveIdentity.h"
++#include "TerminalPage.h"
++#include "TerminalPaneContent.h"
++#include "TerminalSettingsCache.h"
+ 
+ #include <wil/token_helpers.h>
+ 
+@@ -21,6 +25,195 @@ using namespace winrt::Microsoft::Terminal::Settings::Model;
+ 
+ namespace winrt::TerminalApp::implementation
+ {
++    std::shared_ptr<ContentManager::RetainedMove> ContentManager::_FindMove(winrt::guid token) const
++    {
++        if (GetCurrentThreadId() != _uiThreadId) return nullptr;
++        const auto it = _moves.find(token);
++        return it == _moves.end() || it->second->Phase >= MovePhase::Canceled ? nullptr : it->second;
++    }
++
++    winrt::guid ContentManager::_RetainMove(const TermControl& control, const ConnectorMoveIdentity& identity, SourceRestoration source)
++    {
++        if (GetCurrentThreadId() != _uiThreadId) return {};
++        // The owning Page validates the real Connector association before this
++        // private UI callee. No callback or detach occurs before lease insertion.
++        if (!control || !source.Page.get() || !source.SourceTab || !source.Profile || !identity.ContentId) return {};
++        for (const auto& [token, move] : _moves)
++        {
++            if (move->Identity.ContentId == identity.ContentId) return {};
++        }
++        const auto core = TryLookupCore(identity.ContentId);
++        if (!core || control.ContentId() != identity.ContentId || core.Core().Connection() != control.Connection()) return {};
++        const auto move = std::make_shared<RetainedMove>();
++        winrt::check_hresult(CoCreateGuid(reinterpret_cast<GUID*>(&move->Token)));
++        move->Identity = identity;
++        move->Source = std::move(source);
++        move->Core = core;
++        move->Connection = control.Connection();
++        move->SourceControl = control;
++        _moves.emplace(move->Token, move);
++        return move->Token;
++    }
++
++    bool ContentManager::ValidateMove(winrt::guid token, winrt::TerminalApp::ConnectorMoveIdentity identity) noexcept
++    {
++        try
++        {
++            const auto move = _FindMove(token);
++            if (!move || !identity.ContentId || identity.ProcessId != GetCurrentProcessId() ||
++                !Connector::Presentation::SameMoveIdentity(identity, Connector::Presentation::MoveIdentity(move->Identity.Connection, move->Identity.ContentId)) ||
++                TryLookupCore(identity.ContentId) != move->Core) return false;
++            Connector::Shell::ConnectorConnectionIdentity current{};
++            return TryGetConnectorConnectionIdentity(move->Connection, current) &&
++                Connector::Presentation::SameMoveIdentity(identity, Connector::Presentation::MoveIdentity(current, identity.ContentId));
++        }
++        catch (...) { return false; }
++    }
++
++    bool ContentManager::CommitMove(winrt::guid token, winrt::TerminalApp::ConnectorMoveIdentity identity) noexcept
++    {
++        if (!ValidateMove(token, identity)) { _RollbackMove(token); return false; }
++        return _CommitMove(token);
++    }
++
++    bool ContentManager::_CommitMove(winrt::guid token) noexcept
++    {
++        try
++        {
++            const auto move = _FindMove(token);
++            if (!move || move->Phase != MovePhase::Adopted) return false;
++            const auto source = move->Source.Page.get();
++            const auto target = move->Target.get();
++            if (!source || !target || !move->TargetTab) return false;
++            const auto sourcePage = winrt::get_self<TerminalPage>(source);
++            const auto targetPage = winrt::get_self<TerminalPage>(target);
++            uint32_t index{};
++            if (!sourcePage->_tabs.IndexOf(move->Source.SourceTab, index) ||
++                !targetPage->_tabs.IndexOf(move->TargetTab, index)) return false;
++            // Claim the only terminal outcome before collection/event callbacks.
++            move->Phase = MovePhase::Finishing;
++            const auto erase = wil::scope_exit([&]() noexcept { _moves.erase(token); });
++            sourcePage->_RemoveTab(move->Source.SourceTab);
++            if (sourcePage->NumberOfTabs() == 0)
++            {
++                sourcePage->_CloseOwnedTabs();
++                sourcePage->CloseWindowRequested.raise(source, nullptr);
++            }
++            return true;
++        }
++        catch (...) { LOG_CAUGHT_EXCEPTION(); return false; }
++    }
++
++    void ContentManager::_RollbackMove(winrt::guid token) noexcept
++    {
++        _FinishMove(token, true);
++    }
++
++    void ContentManager::_InvalidateMoves(bool contextClosed) noexcept
++    {
++        if (GetCurrentThreadId() != _uiThreadId) return;
++        // Capture only tokens before entering reentrant UI. The terminal result
++        // is claimed individually before each cleanup/restoration callback.
++        std::vector<winrt::guid> tokens;
++        for (const auto& pair : _moves) tokens.push_back(pair.first);
++        for (const auto token : tokens) _FinishMove(token, !contextClosed);
++    }
++
++    bool ContentManager::_CancelMovesForTab(const winrt::TerminalApp::Tab& tab) noexcept
++    {
++        for (const auto& pair : _moves)
++        {
++            const auto move = pair.second;
++            if (move->Phase == MovePhase::Finishing) continue;
++            if (move->Source.SourceTab == tab || move->TargetTab == tab)
++            {
++                const auto token = pair.first;
++                const bool restore = move->Source.SourceTab != tab;
++                _FinishMove(token, restore);
++                return true;
++            }
++        }
++        return false;
++    }
++
++    void ContentManager::_EndMoveMutation(winrt::guid token) noexcept
++    {
++        const auto it = _moves.find(token);
++        if (it == _moves.end()) return;
++        const auto move = it->second;
++        move->Mutating = false;
++        if (move->Phase == MovePhase::Canceled) _FinishMove(token, move->RestoreSource);
++    }
++
++    void ContentManager::_FinishMove(winrt::guid token, bool restoreSource) noexcept
++    {
++        if (GetCurrentThreadId() != _uiThreadId) return;
++        const auto it = _moves.find(token);
++        if (it == _moves.end()) return;
++        const auto move = it->second;
++        move->RestoreSource = move->RestoreSource && restoreSource;
++        if (move->Phase == MovePhase::Finishing) return;
++        move->Phase = MovePhase::Canceled;
++        if (move->LayoutReady) SetEvent(move->LayoutReady.get());
++        // A constructor/insertion callback can cancel before its return value
++        // has reached our retained fields. Claim cancellation now; unwind that
++        // synchronous mutation before detaching/closing its completed wrapper.
++        if (move->Mutating) return;
++        move->Phase = MovePhase::Finishing;
++        const auto erase = wil::scope_exit([&]() noexcept { _moves.erase(token); });
++        try
++        {
++            if (move->TargetControl) move->TargetControl.Detach();
++            if (const auto target = move->Target.get(); target && move->TargetTab)
++                winrt::get_self<TerminalPage>(target)->_RemoveTab(move->TargetTab);
++            if (move->TargetControl) move->TargetControl.Close();
++            const auto source = move->Source.Page.get();
++            const auto page = source ? winrt::get_self<TerminalPage>(source) : nullptr;
++            uint32_t originalIndex{};
++            if (!move->RestoreSource || !page || page->_closing || !page->_tabs.IndexOf(move->Source.SourceTab, originalIndex) ||
++                TryLookupCore(move->Identity.ContentId) != move->Core)
++            {
++                move->Core.Close();
++                if (page) page->_RemoveTab(move->Source.SourceTab);
++                return;
++            }
++            if (!move->Detached) return;
++
++            // A new view wrapper is required after Detach, but never a new core
++            // or connection. Keep the original source slot until it is ready.
++            const auto control = page->_AttachControlToContent(move->Identity.ContentId);
++            auto closeUnadopted = wil::scope_exit([&]() noexcept { try { if (control) control.Close(); } CATCH_LOG(); });
++            if (!control || !move->RestoreSource || page->_closing || !page->_tabs.IndexOf(move->Source.SourceTab, originalIndex))
++            {
++                page->_RemoveTab(move->Source.SourceTab);
++                return;
++            }
++            const auto pane = std::make_shared<Pane>(winrt::make<TerminalPaneContent>(
++                move->Source.Profile, page->_terminalSettingsCache, control), true);
++            const auto replacement = winrt::make_self<Tab>(pane);
++            page->_InitializeTab(replacement, std::min(move->Source.Index, page->_tabs.Size()));
++            uint32_t replacementIndex{};
++            if (!move->RestoreSource || page->_closing || !page->_tabs.IndexOf(*replacement, replacementIndex) ||
++                !page->_tabs.IndexOf(move->Source.SourceTab, originalIndex))
++            {
++                page->_RemoveTab(*replacement);
++                page->_RemoveTab(move->Source.SourceTab);
++                return;
++            }
++            page->_RemoveTab(move->Source.SourceTab);
++            const auto selected = move->Source.SelectedTab == move->Source.SourceTab ?
++                static_cast<winrt::TerminalApp::Tab>(*replacement) : move->Source.SelectedTab;
++            uint32_t selectedIndex{};
++            if (selected && page->_tabs.IndexOf(selected, selectedIndex)) page->_SelectTab(selectedIndex);
++            closeUnadopted.release();
++        }
++        catch (...)
++        {
++            LOG_CAUGHT_EXCEPTION();
++            try { move->Core.Close(); } CATCH_LOG();
++        }
++    }
++
+     ControlInteractivity ContentManager::CreateCore(const Microsoft::Terminal::Control::IControlSettings& settings,
+                                                     const IControlAppearance& unfocusedAppearance,
+                                                     const TerminalConnection::ITerminalConnection& connection)
+@@ -55,6 +248,7 @@ namespace winrt::TerminalApp::implementation
+         {
+             const auto& contentId{ content.Id() };
+             _content.erase(contentId);
++            std::erase_if(_moves, [contentId](const auto& pair) { return pair.second->Identity.ContentId == contentId; });
+         }
+     }
+ }
+diff --git a/src/cascadia/TerminalApp/TerminalPage.idl b/src/cascadia/TerminalApp/TerminalPage.idl
+index ce15059..52be891 100644
+--- a/src/cascadia/TerminalApp/TerminalPage.idl
++++ b/src/cascadia/TerminalApp/TerminalPage.idl
+@@ -5,6 +5,18 @@ import "Remoting.idl";
+ 
+ namespace TerminalApp
+ {
++    struct ConnectorMoveIdentity
++    {
++        UInt32 ProcessId;
++        Guid LaunchId;
++        Guid ContextId;
++        UInt64 ContentId;
++        UInt32 Kind;
++        Guid SessionId;
++        Int64 Generation;
++        Int64 Revision;
++    };
++
+     [default_interface] runtimeclass ContentManager
+     {
+         Microsoft.Terminal.Control.ControlInteractivity CreateCore(Microsoft.Terminal.Control.IControlSettings settings,
+@@ -13,6 +25,10 @@ namespace TerminalApp
+ 
+         Microsoft.Terminal.Control.ControlInteractivity TryLookupCore(UInt64 id);
+         void Detach(Microsoft.Terminal.Control.TermControl control);
++        Boolean ValidateMove(Guid token, ConnectorMoveIdentity identity);
++        Boolean CommitMove(Guid token, ConnectorMoveIdentity identity);
++        void RollbackMove(Guid token);
++        void InvalidateMoves(Boolean contextClosed);
+     }
+ 
+     [default_interface] runtimeclass RenameWindowRequestedArgs
+@@ -22,7 +38,8 @@ namespace TerminalApp
+     [default_interface] runtimeclass RequestMoveContentArgs
+     {
+         String Window { get; };
+-        String Content { get; };
++        Guid Token { get; };
++        ConnectorMoveIdentity Identity { get; };
+         UInt32 TabIndex { get; };
+         Windows.Foundation.IReference<Windows.Foundation.Point> WindowPosition { get; };
+     };
+@@ -81,6 +98,7 @@ namespace TerminalApp
+         Windows.UI.Xaml.Media.Brush TitlebarBrush { get; };
+         void WindowActivated(Boolean activated);
+         void SendContentToOther(RequestReceiveContentArgs args);
++        Windows.Foundation.IAsyncOperation<Boolean> AdoptMoveAsync(Guid token, ConnectorMoveIdentity identity, UInt32 index);
+ 
+         event Windows.Foundation.TypedEventHandler<Object, Object> TitleChanged;
+         event Windows.Foundation.TypedEventHandler<Object, Object> CloseWindowRequested;
+diff --git a/src/cascadia/TerminalApp/TerminalWindow.idl b/src/cascadia/TerminalApp/TerminalWindow.idl
+index 97130f7..dd25c08 100644
+--- a/src/cascadia/TerminalApp/TerminalWindow.idl
++++ b/src/cascadia/TerminalApp/TerminalWindow.idl
+@@ -87,6 +87,10 @@ namespace TerminalApp
+         Single CalcSnappedDimension(Boolean widthOrHeight, Single dimension);
+         void TitlebarClicked();
+         void CloseWindow();
++        void Shutdown();
++        Boolean IsClosing { get; };
++        void SetShellCreationAvailable(Boolean available);
++        void PrepareForTransfer();
+         void WindowVisibilityChanged(Boolean showOrHide);
+ 
+         TaskbarState TaskbarState{ get; };
+@@ -138,5 +142,6 @@ namespace TerminalApp
+ 
+         void AttachContent(String content, UInt32 tabIndex);
+         void SendContentToOther(RequestReceiveContentArgs args);
++        Windows.Foundation.IAsyncOperation<Boolean> AdoptMoveAsync(Guid token, ConnectorMoveIdentity identity, UInt32 index);
+     }
+ }
+diff --git a/src/cascadia/TerminalApp/TerminalWindow.h b/src/cascadia/TerminalApp/TerminalWindow.h
+index 5a286b5..2713efd 100644
+--- a/src/cascadia/TerminalApp/TerminalWindow.h
++++ b/src/cascadia/TerminalApp/TerminalWindow.h
+@@ -117,6 +117,11 @@ namespace winrt::TerminalApp::implementation
+         bool OnDirectKeyEvent(const uint32_t vkey, const uint8_t scanCode, const bool down);
+ 
+         void CloseWindow();
++        void Shutdown();
++        bool IsClosing() const noexcept { return !_root || _root->IsClosing(); }
++        void SetShellCreationAvailable(bool available) { if (_root && !_root->IsClosing()) _root->SetShellCreationAvailable(available); }
++        void PrepareForTransfer() { if (_root) throw winrt::hresult_illegal_method_call(); _emptyTransferPeer = true; }
++        bool _emptyTransferPeer{};
+         void WindowVisibilityChanged(const bool showOrHide);
+ 
+         winrt::TerminalApp::TaskbarState TaskbarState();
+@@ -143,6 +148,7 @@ namespace winrt::TerminalApp::implementation
+ 
+         void AttachContent(winrt::hstring content, uint32_t tabIndex);
+         void SendContentToOther(winrt::TerminalApp::RequestReceiveContentArgs args);
++        winrt::Windows::Foundation::IAsyncOperation<bool> AdoptMoveAsync(winrt::guid token, winrt::TerminalApp::ConnectorMoveIdentity identity, uint32_t index);
+ 
+         // -------------------------------- WinRT Events ---------------------------------
+         // PropertyChanged is surprisingly not a typed event, so we'll define that one manually.
+diff --git a/src/cascadia/TerminalApp/Remoting.h b/src/cascadia/TerminalApp/Remoting.h
+index 29d4be3..f40dd98 100644
+--- a/src/cascadia/TerminalApp/Remoting.h
++++ b/src/cascadia/TerminalApp/Remoting.h
+@@ -39,12 +39,13 @@ namespace winrt::TerminalApp::implementation
+         WINRT_PROPERTY(uint64_t, SourceWindow);
+         WINRT_PROPERTY(uint64_t, TargetWindow);
+         WINRT_PROPERTY(uint32_t, TabIndex);
++        WINRT_PROPERTY(uint64_t, ContentId);
+ 
+     public:
+-        RequestReceiveContentArgs(const uint64_t src, const uint64_t tgt, const uint32_t tabIndex) :
++        RequestReceiveContentArgs(const uint64_t src, const uint64_t tgt, const uint32_t tabIndex, uint64_t contentId) :
+             _SourceWindow{ src },
+             _TargetWindow{ tgt },
+-            _TabIndex{ tabIndex } {};
++            _TabIndex{ tabIndex }, _ContentId{ contentId } {};
+     };
+ 
+     struct SummonWindowBehavior : public SummonWindowBehaviorT<SummonWindowBehavior>
+diff --git a/src/cascadia/TerminalApp/Remoting.idl b/src/cascadia/TerminalApp/Remoting.idl
+index a9ed97c..0c99768 100644
+--- a/src/cascadia/TerminalApp/Remoting.idl
++++ b/src/cascadia/TerminalApp/Remoting.idl
+@@ -34,11 +34,12 @@ namespace TerminalApp
+     }
+ 
+     [default_interface] runtimeclass RequestReceiveContentArgs {
+-        RequestReceiveContentArgs(UInt64 src, UInt64 tgt, UInt32 tabIndex);
++        RequestReceiveContentArgs(UInt64 src, UInt64 tgt, UInt32 tabIndex, UInt64 contentId);
+ 
+         UInt64 SourceWindow { get; };
+         UInt64 TargetWindow { get; };
+         UInt32 TabIndex { get; };
++        UInt64 ContentId { get; };
+     };
+ 
+     [default_interface] runtimeclass WindowRequestedArgs {
+diff --git a/src/cascadia/TerminalApp/TerminalPage.h b/src/cascadia/TerminalApp/TerminalPage.h
+index ab53cfa..696d633 100644
+--- a/src/cascadia/TerminalApp/TerminalPage.h
++++ b/src/cascadia/TerminalApp/TerminalPage.h
+@@ -62,14 +62,15 @@ namespace winrt::TerminalApp::implementation
+     struct RequestMoveContentArgs : RequestMoveContentArgsT<RequestMoveContentArgs>
+     {
+         WINRT_PROPERTY(winrt::hstring, Window);
+-        WINRT_PROPERTY(winrt::hstring, Content);
++        WINRT_PROPERTY(winrt::guid, Token);
++        WINRT_PROPERTY(winrt::TerminalApp::ConnectorMoveIdentity, Identity);
+         WINRT_PROPERTY(uint32_t, TabIndex);
+         WINRT_PROPERTY(Windows::Foundation::IReference<Windows::Foundation::Point>, WindowPosition);
+ 
+     public:
+-        RequestMoveContentArgs(const winrt::hstring window, const winrt::hstring content, uint32_t tabIndex) :
++        RequestMoveContentArgs(const winrt::hstring window, winrt::guid token, winrt::TerminalApp::ConnectorMoveIdentity identity, uint32_t tabIndex) :
+             _Window{ window },
+-            _Content{ content },
++            _Token{ token }, _Identity{ identity },
+             _TabIndex{ tabIndex } {};
+     };
+ 
+@@ -118,6 +119,10 @@ namespace winrt::TerminalApp::implementation
+ 
+         safe_void_coroutine RequestQuit();
+         safe_void_coroutine CloseWindow();
++        void Shutdown() { _CloseOwnedTabs(); }
++        bool IsClosing() const noexcept { return _closing; }
++        void SetShellCreationAvailable(bool available);
++        winrt::Windows::Foundation::IAsyncOperation<bool> AdoptMoveAsync(winrt::guid token, winrt::TerminalApp::ConnectorMoveIdentity identity, uint32_t index);
+         void PersistState(bool serializeBuffer);
+ 
+         void ToggleFocusMode();
+@@ -220,6 +225,8 @@ namespace winrt::TerminalApp::implementation
+         TerminalApp::TabRowControl _tabRow{ nullptr };
+         Windows::UI::Xaml::Controls::Grid _tabContent{ nullptr };
+         Microsoft::UI::Xaml::Controls::SplitButton _newTabButton{ nullptr };
++        bool _shellCreationAvailable{ true };
++        std::vector<winrt::weak_ref<winrt::Windows::UI::Xaml::Controls::MenuFlyoutItem>> _shellProfileMenuItems;
+         winrt::TerminalApp::ColorPickupFlyout _tabColorPicker{ nullptr };
+ 
+         Microsoft::Terminal::Settings::Model::CascadiaSettings _settings{ nullptr };
+@@ -284,6 +291,7 @@ namespace winrt::TerminalApp::implementation
+         {
+             winrt::com_ptr<winrt::TerminalApp::implementation::Tab> draggedTab{ nullptr };
+             winrt::Windows::Foundation::Point dragOffset{ 0, 0 };
++            uint64_t contentId{};
+         } _stashed;
+ 
+         safe_void_coroutine _NewTerminalByDrop(const Windows::Foundation::IInspectable&, winrt::Windows::UI::Xaml::DragEventArgs e);
+@@ -346,7 +354,12 @@ namespace winrt::TerminalApp::implementation
+ 
+         winrt::Windows::Foundation::IAsyncAction _HandleCloseTabRequested(winrt::TerminalApp::Tab tab);
+         void _CloseTabAtIndex(uint32_t index);
+-        void _RemoveTab(const winrt::TerminalApp::Tab& tab);
++        void _RemoveTab(const winrt::TerminalApp::Tab& tab, bool admissionRefused = false);
++        void _CloseOwnedTabs();
++        bool _closing{};
++        winrt::Windows::Foundation::IAsyncOperation<bool> _AdoptRetainedMoveAsync(winrt::guid token, uint32_t targetIndex);
++        winrt::guid _BeginMove(const winrt::TerminalApp::Tab& tab, winrt::TerminalApp::ConnectorMoveIdentity& identity);
++        bool _CanStartTabDrag(const winrt::TerminalApp::Tab& tab) const;
+         safe_void_coroutine _RemoveTabs(const std::vector<winrt::TerminalApp::Tab> tabs);
+ 
+         void _InitializeTab(winrt::com_ptr<Tab> newTabImpl, uint32_t insertPosition = -1);
+@@ -577,6 +590,7 @@ namespace winrt::TerminalApp::implementation
+         friend class TerminalAppLocalTests::TabTests;
+         friend class TerminalAppLocalTests::SettingsTests;
+         friend class TerminalAppLocalTests::ConnectorTransferTests;
++        friend struct ContentManager;
+     };
+ }
+ 
+diff --git a/src/cascadia/TerminalApp/TerminalPage.cpp b/src/cascadia/TerminalApp/TerminalPage.cpp
+index 062ff29..47dfa51 100644
+--- a/src/cascadia/TerminalApp/TerminalPage.cpp
++++ b/src/cascadia/TerminalApp/TerminalPage.cpp
+@@ -4,6 +4,8 @@
+ 
+ #include "pch.h"
+ #include "TerminalPage.h"
++#include "ContentManager.h"
++#include "ConnectorMoveIdentity.h"
+ #include "../TerminalSettingsModel/ConnectorPolicy.h"
+ #include "../TerminalConnection/ConnectorConnection.h"
+ 
+@@ -348,6 +350,11 @@ namespace winrt::TerminalApp::implementation
+ 
+         auto tabRowImpl = winrt::get_self<implementation::TabRowControl>(_tabRow);
+         _newTabButton = tabRowImpl->NewTabButton();
++        const auto refreshCreation = [weakThis{ get_weak() }](auto&&, auto&&) {
++            if (const auto page = weakThis.get()) page->SetShellCreationAvailable(page->_shellCreationAvailable);
++        };
++        _newTabButton.Loaded(refreshCreation);
++        _newTabButton.ActualThemeChanged(refreshCreation);
+ 
+         if (_settings.GlobalSettings().ShowTabsInTitlebar())
+         {
+@@ -829,8 +836,33 @@ namespace winrt::TerminalApp::implementation
+     //   Profile, displaying the profile's name. Clicking each flyout item will
+     //   open a new tab with that profile.
+     //   Below the profiles are the static menu items: settings, command palette
++    void TerminalPage::SetShellCreationAvailable(const bool available)
++    {
++        _shellCreationAvailable = available;
++        for (const auto& weakItem : _shellProfileMenuItems)
++            if (const auto item = weakItem.get()) item.IsEnabled(available);
++
++        // SplitButton.IsEnabled would also disable Settings in the dropdown.
++        // Update the existing template's primary button only, including after
++        // first layout/theme template reapplication.
++        if (!_newTabButton) return;
++        _newTabButton.ApplyTemplate();
++        const auto updatePrimary = [&](const auto& self, const DependencyObject& node) -> bool {
++            if (const auto button = node.try_as<Button>(); button && button.Name() == L"PrimaryButton")
++            {
++                button.IsEnabled(available);
++                return true;
++            }
++            for (int i = 0; i < VisualTreeHelper::GetChildrenCount(node); ++i)
++                if (self(self, VisualTreeHelper::GetChild(node, i))) return true;
++            return false;
++        };
++        updatePrimary(updatePrimary, _newTabButton);
++    }
++
+     void TerminalPage::_CreateNewTabFlyout()
+     {
++        _shellProfileMenuItems.clear();
+         auto newTabFlyout = WUX::Controls::MenuFlyout{};
+         newTabFlyout.Placement(WUX::Controls::Primitives::FlyoutPlacementMode::BottomEdgeAlignedLeft);
+ 
+@@ -1091,6 +1123,8 @@ namespace winrt::TerminalApp::implementation
+     WUX::Controls::MenuFlyoutItem TerminalPage::_CreateNewTabFlyoutProfile(const Profile profile, int profileIndex, const winrt::hstring& iconPathOverride)
+     {
+         auto profileMenuItem = WUX::Controls::MenuFlyoutItem{};
++        profileMenuItem.IsEnabled(_shellCreationAvailable);
++        _shellProfileMenuItems.emplace_back(winrt::make_weak(profileMenuItem));
+ 
+         // Add the keyboard shortcuts based on the number of profiles defined
+         // Look for a keychord that is bound to the equivalent
+@@ -1266,6 +1300,7 @@ namespace winrt::TerminalApp::implementation
+             throw winrt::hresult_access_denied();
+ 
+         auto connection = ::Connector::Shell::CreateConnectorConnection();
++        if (!connection) return nullptr;
+         connection.Initialize(Windows::Foundation::Collections::ValueSet{});
+         connection.Resize(settings.InitialRows(), settings.InitialCols());
+         return connection;
+@@ -1850,6 +1885,8 @@ namespace winrt::TerminalApp::implementation
+     //   than one tab opened, show a warning dialog.
+     safe_void_coroutine TerminalPage::CloseWindow()
+     {
++        const auto strong = get_strong();
++        if (_closing) co_return;
+         if (_HasMultipleTabs() &&
+             _settings.GlobalSettings().ConfirmCloseAllTabs() &&
+             !_displayingCloseDialog)
+@@ -1869,9 +1906,19 @@ namespace winrt::TerminalApp::implementation
+             }
+         }
+ 
++        if (_closing) co_return;
++        _CloseOwnedTabs();
+         CloseWindowRequested.raise(*this, nullptr);
+     }
+ 
++    void TerminalPage::_CloseOwnedTabs()
++    {
++        if (_closing) return;
++        _closing = true;
++        const std::vector<winrt::TerminalApp::Tab> tabs{ _tabs.begin(), _tabs.end() };
++        for (const auto& tab : tabs) _RemoveTab(tab);
++    }
++
+     // Method Description:
+     // - Move the viewport of the terminal of the currently focused tab up or
+     //      down a number of lines.
+@@ -2722,8 +2769,11 @@ namespace winrt::TerminalApp::implementation
+         // TermControl will copy the settings out of the settings passed to it.
+ 
+         const auto content = _manager.CreateCore(settings.DefaultSettings(), settings.UnfocusedSettings(), connection);
++        auto cleanup = wil::scope_exit([&]() noexcept { try { content.Close(); } CATCH_LOG(); });
+         const TermControl control{ content };
+-        return _SetupControl(control);
++        const auto initialized = _SetupControl(control);
++        cleanup.release();
++        return initialized;
+     }
+ 
+     TermControl TerminalPage::_AttachControlToContent(const uint64_t& contentId)
+@@ -2740,6 +2790,96 @@ namespace winrt::TerminalApp::implementation
+         return nullptr;
+     }
+ 
++    winrt::guid TerminalPage::_BeginMove(const winrt::TerminalApp::Tab& tab, winrt::TerminalApp::ConnectorMoveIdentity& identity)
++    {
++        identity = {};
++        uint32_t index{};
++        if (!Dispatcher().HasThreadAccess() || _closing || !_tabs.IndexOf(tab, index)) return {};
++        const auto manager = winrt::get_self<ContentManager>(_manager);
++        for (const auto& pair : manager->_moves)
++            if (pair.second->Source.SourceTab == tab || pair.second->TargetTab == tab) return {};
++        const auto impl = _GetTabImpl(tab);
++        if (!impl || impl->GetLeafPaneCount() != 1) return {};
++        const auto control = impl->GetActiveTerminalControl();
++        Connector::Shell::ConnectorConnectionIdentity current{};
++        if (!control || !TryGetConnectorConnectionIdentity(control.Connection(), current)) return {};
++        const auto contentId = control.ContentId();
++        ConnectorMoveIdentity retained{ current, contentId };
++        SourceRestoration source;
++        source.Page = winrt::make_weak(get_strong().as<winrt::TerminalApp::TerminalPage>()); source.SourceTab = tab; source.Profile = impl->GetFocusedProfile(); source.Index = index;
++        if (const auto selected = _GetFocusedTabIndex()) source.SelectedTab = _tabs.GetAt(*selected);
++        const auto token = winrt::get_self<ContentManager>(_manager)->_RetainMove(control, retained, std::move(source));
++        if (token != winrt::guid{}) identity = Connector::Presentation::MoveIdentity(current, contentId);
++        return token;
++    }
++
++    Windows::Foundation::IAsyncOperation<bool> TerminalPage::AdoptMoveAsync(winrt::guid token, winrt::TerminalApp::ConnectorMoveIdentity identity, uint32_t index)
++    {
++        const auto strong = get_strong();
++        const auto manager = _manager;
++        if (_closing || !manager.ValidateMove(token, identity)) co_return false;
++        const auto accepted = co_await _AdoptRetainedMoveAsync(token, index);
++        if (_closing || !accepted || !manager.ValidateMove(token, identity))
++        {
++            manager.RollbackMove(token);
++            co_return false;
++        }
++        co_return true;
++    }
++
++    Windows::Foundation::IAsyncOperation<bool> TerminalPage::_AdoptRetainedMoveAsync(winrt::guid token, uint32_t targetIndex)
++    {
++        const auto strong = get_strong();
++        const auto managerObject = _manager;
++        const auto projectedPage = strong.as<winrt::TerminalApp::TerminalPage>();
++        const auto manager = winrt::get_self<ContentManager>(managerObject);
++        const auto move = manager->_FindMove(token);
++        if (_closing || !move || move->Phase != ContentManager::MovePhase::Retained ||
++            move->Source.Page.get() == projectedPage || !move->Source.Page.get()) co_return false;
++        auto rollback = wil::scope_exit([manager, token]() noexcept { manager->_RollbackMove(token); });
++        move->Phase = ContentManager::MovePhase::Adopting;
++        move->Target = winrt::make_weak(projectedPage);
++        move->Mutating = true;
++        auto mutation = wil::scope_exit([manager, token]() noexcept { manager->_EndMoveMutation(token); });
++        move->Detached = true;
++        manager->Detach(move->SourceControl);
++        if (manager->_FindMove(token) != move) co_return false;
++        move->TargetControl = _AttachControlToContent(move->Identity.ContentId);
++        if (!move->TargetControl || manager->_FindMove(token) != move) co_return false;
++        const auto pane = std::make_shared<Pane>(
++            winrt::make<TerminalPaneContent>(move->Source.Profile, _terminalSettingsCache, move->TargetControl), true);
++        const auto tab = winrt::make_self<Tab>(pane);
++        // Retain provisional cleanup ownership BEFORE insertion/selection can
++        // reenter. The original source tab remains present until owner commit.
++        move->TargetTab = *tab;
++        _InitializeTab(tab, std::min(targetIndex, _tabs.Size()));
++        if (manager->_FindMove(token) != move) co_return false;
++        manager->_EndMoveMutation(token);
++        mutation.release();
++        move->LayoutReady.reset(CreateEventW(nullptr, TRUE, FALSE, nullptr));
++        THROW_LAST_ERROR_IF(!move->LayoutReady);
++        auto layoutReady = move->TargetControl.LayoutUpdated(winrt::auto_revoke,
++            [weak = std::weak_ptr<ContentManager::RetainedMove>(move)](auto&&, auto&&) {
++                if (const auto retained = weak.lock(); retained && retained->TargetControl &&
++                    retained->TargetControl.ActualWidth() > 0 && retained->TargetControl.ActualHeight() > 0)
++                    SetEvent(retained->LayoutReady.get());
++            });
++        if (move->TargetControl.ActualWidth() > 0 && move->TargetControl.ActualHeight() > 0)
++            SetEvent(move->LayoutReady.get());
++        const auto dispatcher = Dispatcher();
++        const auto laidOut = co_await winrt::resume_on_signal(move->LayoutReady.get(), std::chrono::seconds(5));
++        co_await wil::resume_foreground(dispatcher);
++        layoutReady.revoke();
++        if (_closing || manager->_FindMove(token) != move) co_return false;
++        uint32_t index{};
++        if (!laidOut || !_tabs.IndexOf(move->TargetTab, index) ||
++            move->TargetControl.ContentId() != move->Identity.ContentId ||
++            move->TargetControl.ActualWidth() <= 0 || move->TargetControl.ActualHeight() <= 0) co_return false;
++        move->Phase = ContentManager::MovePhase::Adopted;
++        rollback.release();
++        co_return true;
++    }
++
+     TermControl TerminalPage::_SetupControl(const TermControl& term)
+     {
+         // GH#12515: ConPTY assumes it's hidden at the start. If we're not, let it know now.
+@@ -2779,7 +2919,7 @@ namespace winrt::TerminalApp::implementation
+                                                           const winrt::TerminalApp::Tab& sourceTab,
+                                                           TerminalConnection::ITerminalConnection existingConnection)
+     {
+-        if (existingConnection || !ConnectorPolicy::IsAllowedContent(newTerminalArgs)) return nullptr;
++        if (_closing || !_shellCreationAvailable || existingConnection || !ConnectorPolicy::IsAllowedContent(newTerminalArgs)) return nullptr;
+         Profile profile{nullptr};
+         if (const auto& tab = _GetTabImpl(sourceTab)) profile = tab->GetFocusedProfile();
+         if (!profile) profile = _settings.GetProfileForArgs(newTerminalArgs);
+@@ -2789,9 +2929,16 @@ namespace winrt::TerminalApp::implementation
+             TerminalSettings::CreateWithNewTerminalArgs(_settings, newTerminalArgs, *_bindings) :
+             TerminalSettings::CreateWithProfile(_settings, profile, *_bindings);
+         const auto connection = _CreateConnectionFromSettings(profile, controlSettings.DefaultSettings(), false);
+-        const auto control = _CreateNewControlAndContent(controlSettings, connection);
++        if (!connection) return nullptr;
++        TermControl control{nullptr};
++        auto cleanup = wil::scope_exit([&]() noexcept {
++            try { if (control) control.Close(); else connection.Close(); } CATCH_LOG();
++        });
++        control = _CreateNewControlAndContent(controlSettings, connection);
+         auto content = winrt::make<TerminalPaneContent>(profile, _terminalSettingsCache, control);
+-        return std::make_shared<Pane>(content);
++        auto pane = std::make_shared<Pane>(content);
++        cleanup.release();
++        return pane;
+     }
+ 
+     // NOTE: callers of _MakePane should be able to accept nullptr as a return
+@@ -4459,11 +4606,37 @@ namespace winrt::TerminalApp::implementation
+         }
+     }
+ 
++    bool TerminalPage::_CanStartTabDrag(const winrt::TerminalApp::Tab& tab) const
++    {
++        uint32_t index{};
++        if (_closing || !_tabs.IndexOf(tab, index)) return false;
++        // During adoption the original view is detached. Admission must use
++        // retained Tab identity before touching any Control/ContentId property.
++        const auto manager = winrt::get_self<ContentManager>(_manager);
++        for (const auto& pair : manager->_moves)
++            if (pair.second->Source.SourceTab == tab || pair.second->TargetTab == tab) return false;
++        const auto impl = _GetTabImpl(tab);
++        return impl && impl->GetLeafPaneCount() == 1;
++    }
++
+     void TerminalPage::_onTabDragStarting(const winrt::Microsoft::UI::Xaml::Controls::TabView&,
+                                           const winrt::Microsoft::UI::Xaml::Controls::TabViewTabDragStartingEventArgs& e)
+     {
+-        (void)e;
+-        // Native in-window reorder remains; no serialized cross-window drag authority.
++        _stashed = {};
++        if (_closing) return;
++        const auto tab = _GetTabByTabViewItem(e.Tab());
++        if (!_CanStartTabDrag(tab)) return;
++        const auto impl = _GetTabImpl(tab);
++        _stashed.draggedTab = impl;
++        _stashed.contentId = impl->GetActiveTerminalControl().ContentId();
++        POINT cursor{}; RECT bounds{};
++        if (_hostingHwnd && GetCursorPos(&cursor) && GetWindowRect(*_hostingHwnd, &bounds))
++            _stashed.dragOffset = { float(cursor.x - bounds.left), float(cursor.y - bounds.top) };
++        auto properties = e.Data().Properties();
++        properties.Insert(L"pid", winrt::box_value(static_cast<uint32_t>(GetCurrentProcessId())));
++        properties.Insert(L"windowId", winrt::box_value(_WindowProperties.WindowId()));
++        properties.Insert(L"contentId", winrt::box_value(_stashed.contentId));
++        e.Data().RequestedOperation(DataPackageOperation::Move);
+     }
+ 
+     void TerminalPage::_onTabStripDragOver(const winrt::Windows::Foundation::IInspectable& /*sender*/,
+@@ -4472,7 +4645,9 @@ namespace winrt::TerminalApp::implementation
+         // We must mark that we can accept the drag/drop. The system will never
+         // call TabStripDrop on us if we don't indicate that we're willing.
+         const auto& props{ e.DataView().Properties() };
+-        if (props.HasKey(L"windowId") &&
++        e.Handled(true);
++        e.AcceptedOperation(DataPackageOperation::None);
++        if (!_closing && props.HasKey(L"contentId") && props.HasKey(L"windowId") &&
+             props.HasKey(L"pid") &&
+             (winrt::unbox_value_or<uint32_t>(props.TryLookup(L"pid"), 0u) == GetCurrentProcessId()))
+         {
+@@ -4492,7 +4667,28 @@ namespace winrt::TerminalApp::implementation
+     void TerminalPage::_onTabStripDrop(winrt::Windows::Foundation::IInspectable /*sender*/,
+                                        winrt::Windows::UI::Xaml::DragEventArgs e)
+     {
+-        (void)e;
++        e.Handled(true); // Foreign/rejected payloads must never become SSH paste.
++        e.AcceptedOperation(DataPackageOperation::None);
++        const auto props = e.DataView().Properties();
++        if (_closing || winrt::unbox_value_or<uint32_t>(props.TryLookup(L"pid"), 0) != GetCurrentProcessId()) return;
++        const auto source = winrt::unbox_value_or<uint64_t>(props.TryLookup(L"windowId"), 0);
++        const auto contentId = winrt::unbox_value_or<uint64_t>(props.TryLookup(L"contentId"), 0);
++        if (!source || !contentId || source == _WindowProperties.WindowId()) return;
++        // Keep upstream pointer-relative insertion geometry (including scrolled
++        // strips), instead of changing every cross-window drop into append.
++        auto index = _tabs.Size();
++        for (auto i = 0u; i < _tabView.TabItems().Size(); ++i)
++        {
++            if (const auto item = _tabView.ContainerFromIndex(i).try_as<winrt::MUX::Controls::TabViewItem>();
++                item && e.GetPosition(item).X < item.ActualWidth() / 2)
++            {
++                index = i;
++                break;
++            }
++        }
++        RequestReceiveContent.raise(*this, winrt::TerminalApp::RequestReceiveContentArgs{
++            source, _WindowProperties.WindowId(), index, contentId });
++        e.AcceptedOperation(DataPackageOperation::Move);
+     }
+ 
+     // Method Description:
+@@ -4504,22 +4700,45 @@ namespace winrt::TerminalApp::implementation
+     //   can largely reuse that.
+     void TerminalPage::SendContentToOther(winrt::TerminalApp::RequestReceiveContentArgs args)
+     {
+-        (void)args;
++        if (!args || _closing || args.SourceWindow() != _WindowProperties.WindowId() ||
++            args.TargetWindow() == args.SourceWindow() || args.ContentId() != _stashed.contentId) return;
++        _sendDraggedTabToWindow(winrt::to_hstring(args.TargetWindow()), args.TabIndex(), std::nullopt);
+     }
+ 
+     void TerminalPage::_onTabDroppedOutside(winrt::IInspectable /*sender*/,
+-                                            winrt::MUX::Controls::TabViewTabDroppedOutsideEventArgs /*e*/)
+-    {
+-        // Task6 supplies transactional same-process transfer.
++                                            winrt::MUX::Controls::TabViewTabDroppedOutsideEventArgs e)
++    {
++        if (_closing || !_stashed.draggedTab || _GetTabByTabViewItem(e.Tab()) != *_stashed.draggedTab) return;
++        POINT cursor{};
++        if (!GetCursorPos(&cursor)) return;
++        const Windows::Foundation::Point point{ float(cursor.x) - _stashed.dragOffset.X, float(cursor.y) - _stashed.dragOffset.Y };
++        if (_tabs.Size() == 1)
++        {
++            // Presentation-only: no lease, detach, Ready requirement or new peer.
++            if (_hostingHwnd) SetWindowPos(*_hostingHwnd, nullptr, static_cast<int>(point.X), static_cast<int>(point.Y),
++                0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
++            _stashed = {};
++            return;
++        }
++        _sendDraggedTabToWindow(L"", 0, point);
+     }
+ 
+     void TerminalPage::_sendDraggedTabToWindow(const winrt::hstring& windowId,
+                                                const uint32_t tabIndex,
+                                                std::optional<winrt::Windows::Foundation::Point> dragPoint)
+     {
+-        (void)windowId;
+-        (void)tabIndex;
+-        (void)dragPoint;
++        if (!_stashed.draggedTab) return;
++        const auto tab = _stashed.draggedTab;
++        _stashed.draggedTab = nullptr;
++        winrt::TerminalApp::ConnectorMoveIdentity identity{};
++        const auto token = _BeginMove(*tab, identity);
++        if (token == winrt::guid{}) return;
++        const auto args = winrt::make_self<RequestMoveContentArgs>(windowId, token, identity, tabIndex);
++        if (dragPoint) args->WindowPosition(winrt::box_value(*dragPoint).as<Windows::Foundation::IReference<Windows::Foundation::Point>>());
++        RequestMoveContent.raise(*this, *args);
++        const auto manager = winrt::get_self<ContentManager>(_manager);
++        if (const auto pending = manager->_FindMove(token); pending && pending->Phase == ContentManager::MovePhase::Retained)
++            manager->_RollbackMove(token); // No accepting host handler took ownership.
+     }
+ 
+     /// <summary>
+diff --git a/src/cascadia/TerminalApp/TabManagement.cpp b/src/cascadia/TerminalApp/TabManagement.cpp
+index 867aa65..86db54b 100644
+--- a/src/cascadia/TerminalApp/TabManagement.cpp
++++ b/src/cascadia/TerminalApp/TabManagement.cpp
+@@ -10,6 +10,8 @@
+ 
+ #include "pch.h"
+ #include "TerminalPage.h"
++#include "ContentManager.h"
++#include "../TerminalConnection/ConnectorConnection.h"
+ #include "Utils.h"
+ #include "../../types/inc/utils.hpp"
+ #include "../../inc/til/string.h"
+@@ -118,6 +120,8 @@ namespace winrt::TerminalApp::implementation
+ 
+         // Add the new tab to the list of our tabs.
+         _tabs.InsertAt(insertPosition, *newTabImpl);
++        uint32_t retainedIndex{};
++        if (!_tabs.IndexOf(*newTabImpl, retainedIndex)) return;
+         _mruTabs.Append(*newTabImpl);
+ 
+         newTabImpl->SetDispatch(*_actionDispatch);
+@@ -153,6 +157,7 @@ namespace winrt::TerminalApp::implementation
+ 
+         auto tabViewItem = newTabImpl->TabViewItem();
+         _tabView.TabItems().InsertAt(insertPosition, tabViewItem);
++        if (!_tabs.IndexOf(*newTabImpl, retainedIndex)) return;
+ 
+         // Set this tab's icon to the icon from the content
+         _UpdateTabIcon(*newTabImpl);
+@@ -171,13 +176,17 @@ namespace winrt::TerminalApp::implementation
+         });
+ 
+         // When the tab is closed, remove it from our list of tabs.
+-        newTabImpl->Closed([weakTab, weakThis{ get_weak() }](auto&& /*s*/, auto&& /*e*/) {
++        // Pane clears its content before Closed. Retain only the original
++        // connection outcome, not a detached control or a separate focus history.
++        const auto controlForOutcome = newTabImpl->GetActiveTerminalControl();
++        const auto connectionForOutcome = controlForOutcome ? controlForOutcome.Connection() : nullptr;
++        newTabImpl->Closed([weakTab, weakThis{ get_weak() }, connectionForOutcome](auto&& /*s*/, auto&& /*e*/) {
+             const auto page = weakThis.get();
+             const auto tab = weakTab.get();
+ 
+             if (page && tab)
+             {
+-                page->_RemoveTab(*tab);
++                page->_RemoveTab(*tab, ::Connector::Shell::IsConnectorAdmissionRefused(connectionForOutcome));
+             }
+         });
+ 
+@@ -204,8 +213,34 @@ namespace winrt::TerminalApp::implementation
+     {
+         if (pane)
+         {
+-            auto newTabImpl = winrt::make_self<Tab>(pane);
++            // This is new-content creation, not the retained-transfer adoption
++            // path. Keep cleanup ownership until every insertion step succeeds.
++            winrt::com_ptr<Tab> newTabImpl;
++            auto cleanup = wil::scope_exit([&]() noexcept {
++                try
++                {
++                    uint32_t index{};
++                    if (newTabImpl && _tabs.IndexOf(*newTabImpl, index))
++                    {
++                        _RemoveTab(*newTabImpl);
++                        return;
++                    }
++                }
++                CATCH_LOG();
++                // Shutdown alone only revokes content events; explicitly close
++                // the control/core so manager retention cannot hold a permit.
++                try
++                {
++                    pane->WalkTree([](const auto& child) {
++                        if (const auto control = child->GetTerminalControl()) control.Close();
++                    });
++                    pane->Shutdown();
++                }
++                CATCH_LOG();
++            });
++            newTabImpl = winrt::make_self<Tab>(pane);
+             _InitializeTab(newTabImpl, insertPosition);
++            cleanup.release();
+             return *newTabImpl;
+         }
+         return nullptr;
+@@ -291,15 +326,12 @@ namespace winrt::TerminalApp::implementation
+             {
+                 insertPosition = tab.TabViewIndex() + 1;
+             }
+-            _CreateNewTabFromPane(_MakePane(nullptr, tab, nullptr), insertPosition);
++            const auto newTab = _CreateNewTabFromPane(_MakePane(nullptr, tab, nullptr), insertPosition);
+ 
+             const auto runtimeTabText{ tab.GetTabText() };
+-            if (!runtimeTabText.empty())
++            if (newTab && !runtimeTabText.empty())
+             {
+-                if (auto newTab{ _GetFocusedTabImpl() })
+-                {
+-                    newTab->SetTabText(runtimeTabText);
+-                }
++                _GetTabImpl(newTab)->SetTabText(runtimeTabText);
+             }
+         }
+         CATCH_LOG();
+@@ -418,6 +450,16 @@ namespace winrt::TerminalApp::implementation
+             }
+         }
+ 
++        // A user closing the actual final tab closes this peer. Use the existing
++        // window path before reading a possibly detached pending-move control.
++        // Internal transfer/rollback removal must remain detach-only.
++        if (_tabs.Size() == 1 && _tabs.GetAt(0) == tab)
++        {
++            strong = get_strong();
++            CloseWindow();
++            co_return;
++        }
++
+         auto t = winrt::get_self<implementation::Tab>(tab);
+         auto actions = t->BuildStartupActions(BuildStartupKind::None);
+         _AddPreviouslyClosedPaneOrTab(std::move(actions));
+@@ -429,8 +471,9 @@ namespace winrt::TerminalApp::implementation
+     // - Removes the tab (both TerminalControl and XAML)
+     // Arguments:
+     // - tab: the tab to remove
+-    void TerminalPage::_RemoveTab(const winrt::TerminalApp::Tab& tab)
++    void TerminalPage::_RemoveTab(const winrt::TerminalApp::Tab& tab, bool admissionRefused)
+     {
++        if (winrt::get_self<ContentManager>(_manager)->_CancelMovesForTab(tab)) return;
+         uint32_t tabIndex{};
+         if (!_tabs.IndexOf(tab, tabIndex))
+         {
+@@ -475,10 +518,11 @@ namespace winrt::TerminalApp::implementation
+         }
+ 
+         _tabs.RemoveAt(tabIndex);
+-        _tabView.TabItems().RemoveAt(tabIndex);
++        uint32_t viewIndex{};
++        if (_tabView.TabItems().IndexOf(tab.TabViewItem(), viewIndex)) _tabView.TabItems().RemoveAt(viewIndex);
+         _UpdateTabIndices();
+ 
+-        // Manual removal leaves an empty peer available for add/settings.
++        // Internal removal may leave an empty transfer peer until acknowledgment.
+         if (_tabs.Size() == 0)
+         {
+             _tabContent.Children().Clear();
+@@ -491,7 +535,7 @@ namespace winrt::TerminalApp::implementation
+             // 3. When rearranging tabs (GH#7916) _OnTabItemsChanged is suppressed
+             const auto tabSwitchMode = _settings.GlobalSettings().TabSwitcherMode();
+ 
+-            if (tabSwitchMode == TabSwitcherMode::MostRecentlyUsed)
++            if (admissionRefused || tabSwitchMode == TabSwitcherMode::MostRecentlyUsed)
+             {
+                 const auto newSelectedTab = _mruTabs.GetAt(0);
+                 _UpdatedSelectedTab(newSelectedTab);
+diff --git a/src/cascadia/TerminalApp/TerminalWindow.cpp b/src/cascadia/TerminalApp/TerminalWindow.cpp
+index 33edbe3..cd4ee77 100644
+--- a/src/cascadia/TerminalApp/TerminalWindow.cpp
++++ b/src/cascadia/TerminalApp/TerminalWindow.cpp
+@@ -143,7 +143,7 @@ namespace winrt::TerminalApp::implementation
+     HRESULT TerminalWindow::Initialize(HWND hwnd)
+     {
+         _root = winrt::make_self<TerminalPage>(*_WindowProperties, _manager);
+-        _root->SetStartupActions({ActionAndArgs{ShortcutAction::NewTab, NewTabArgs{NewTerminalArgs{}}}});
++        if (!_emptyTransferPeer) _root->SetStartupActions({ActionAndArgs{ShortcutAction::NewTab, NewTabArgs{NewTerminalArgs{}}}});
+         return _root->Initialize(hwnd);
+     }
+ 
+@@ -166,7 +166,7 @@ namespace winrt::TerminalApp::implementation
+         //
+         // Obviously, don't use the `startupActions` from the settings in the
+         // case of a tear-out / reattach. GH#16050
+-        if (!_hasCommandLineArguments &&
++        if (!_emptyTransferPeer && !_hasCommandLineArguments &&
+             _initialContentArgs.empty() &&
+             _gotSettingsStartupActions)
+         {
+@@ -1153,6 +1153,19 @@ namespace winrt::TerminalApp::implementation
+         return nullptr;
+     }
+ 
++    void TerminalWindow::Shutdown()
++    {
++        if (_root) _root->Shutdown();
++    }
++
++    Windows::Foundation::IAsyncOperation<bool> TerminalWindow::AdoptMoveAsync(winrt::guid token, winrt::TerminalApp::ConnectorMoveIdentity identity, uint32_t index)
++    {
++        const auto strong = get_strong();
++        if (!_root || _root->IsClosing()) co_return false;
++        const auto page = _root;
++        co_return co_await page->AdoptMoveAsync(token, identity, index);
++    }
++
+     void TerminalWindow::AttachContent(winrt::hstring content, uint32_t tabIndex)
+     {
+         (void)content;
+diff --git a/src/cascadia/WindowsTerminal/AppHost.h b/src/cascadia/WindowsTerminal/AppHost.h
+index 4567f88..f2498eb 100644
+--- a/src/cascadia/WindowsTerminal/AppHost.h
++++ b/src/cascadia/WindowsTerminal/AppHost.h
+@@ -12,7 +12,7 @@ class WindowEmperor;
+ class AppHost : public std::enable_shared_from_this<AppHost>
+ {
+ public:
+-    AppHost(WindowEmperor* manager, const winrt::TerminalApp::AppLogic& logic, winrt::TerminalApp::WindowRequestedArgs args, std::wstring displayLabel);
++    AppHost(WindowEmperor* manager, const winrt::TerminalApp::AppLogic& logic, winrt::TerminalApp::WindowRequestedArgs args, std::wstring displayLabel, bool emptyTransferPeer = false);
+ 
+     void Initialize();
+     void Close();
+@@ -119,7 +119,7 @@ private:
+ 
+     void _resizeWindow(HWND hwnd, til::size newSize);
+ 
+-    void _handleMoveContent(const winrt::Windows::Foundation::IInspectable& sender,
++    safe_void_coroutine _handleMoveContent(const winrt::Windows::Foundation::IInspectable& sender,
+                             winrt::TerminalApp::RequestMoveContentArgs args);
+ 
+     void _handleReceiveContent(const winrt::Windows::Foundation::IInspectable& sender,
+diff --git a/src/cascadia/WindowsTerminal/AppHost.cpp b/src/cascadia/WindowsTerminal/AppHost.cpp
+index f19aa5e..cf36134 100644
+--- a/src/cascadia/WindowsTerminal/AppHost.cpp
++++ b/src/cascadia/WindowsTerminal/AppHost.cpp
+@@ -45,12 +45,13 @@ winrt::com_ptr<IVirtualDesktopManager> getDesktopManager()
+     return *guard;
+ }
+ 
+-AppHost::AppHost(WindowEmperor* manager, const winrt::TerminalApp::AppLogic& logic, winrt::TerminalApp::WindowRequestedArgs args, std::wstring displayLabel) :
++AppHost::AppHost(WindowEmperor* manager, const winrt::TerminalApp::AppLogic& logic, winrt::TerminalApp::WindowRequestedArgs args, std::wstring displayLabel, bool emptyTransferPeer) :
+     _displayLabel{std::move(displayLabel)},
+     _appLogic{ logic },
+     _windowManager{ manager }
+ {
+     _HandleCommandlineArgs(args);
++    if (emptyTransferPeer) _windowLogic.PrepareForTransfer();
+ 
+     // _HandleCommandlineArgs will create a _windowLogic
+     _useNonClientArea = _windowLogic.GetShowTabsInTitlebar();
+@@ -301,6 +302,7 @@ void AppHost::Close()
+ 
+     _revokeWindowCallbacks();
+ 
++    if (_windowLogic) _windowLogic.Shutdown();
+     _window->Close();
+ 
+     if (_windowLogic)
+@@ -1217,11 +1219,56 @@ winrt::TerminalApp::TerminalWindow AppHost::Logic()
+ //   new window. In that case, we'll make some adjustments using that info and
+ //   our own window info, so that the new window will be created in the right
+ //   place and with the same size.
+-void AppHost::_handleMoveContent(const winrt::Windows::Foundation::IInspectable& /*sender*/,
++safe_void_coroutine AppHost::_handleMoveContent(const winrt::Windows::Foundation::IInspectable& /*sender*/,
+                                  winrt::TerminalApp::RequestMoveContentArgs args)
+ {
+-    (void)args;
+-    // Never reconstruct content or create a fallback window from serialized actions.
++    const auto strong = shared_from_this();
++    const auto sourceLogic = _windowLogic;
++    const auto content = _appLogic.ContentManager();
++    std::shared_ptr<AppHost> target;
++    bool committed = false;
++    const bool newPeer = args.WindowPosition() && args.Window().empty();
++    const auto cleanup = wil::scope_exit([&]() noexcept {
++        if (committed) return;
++        try { content.RollbackMove(args.Token()); } CATCH_LOG();
++        try { if (newPeer && target && target->Logic() && !target->Logic().IsClosing()) target->Logic().CloseWindow(); } CATCH_LOG();
++    });
++    if (!sourceLogic || sourceLogic.IsClosing() || !_windowManager->ValidateMoveIdentity(args.Identity()) ||
++        !content.ValidateMove(args.Token(), args.Identity())) co_return;
++    if (newPeer)
++    {
++        RECT bounds{};
++        const bool haveBounds = GetWindowRect(_window->GetHandle(), &bounds) != FALSE;
++        target = _windowManager->CreateNewWindow(winrt::TerminalApp::WindowRequestedArgs{0, winrt::TerminalApp::CommandlineArgs{}}, true);
++        if (_windowLogic != sourceLogic || sourceLogic.IsClosing() || !target || !target->Logic() ||
++            target->Logic().IsClosing() || !_windowManager->ValidateMoveIdentity(args.Identity())) co_return;
++        const auto point = args.WindowPosition().Value();
++        if (haveBounds)
++            SetWindowPos(target->_window->GetHandle(), nullptr, static_cast<int>(point.X), static_cast<int>(point.Y),
++                bounds.right - bounds.left, bounds.bottom - bounds.top, SWP_NOZORDER | SWP_NOACTIVATE);
++    }
++    else
++    {
++        // Missing explicit targets reject; never reinterpret them as tear-out.
++        uint64_t id{};
++        const auto text = std::wstring_view{ args.Window() };
++        if (text.empty()) co_return;
++        for (const auto ch : text)
++        {
++            if (ch < L'0' || ch > L'9' || id > (UINT64_MAX - (ch - L'0')) / 10) co_return;
++            id = id * 10 + (ch - L'0');
++        }
++        if (const auto found = _windowManager->GetWindowById(id)) target = found->shared_from_this();
++    }
++    if (_windowLogic != sourceLogic || sourceLogic.IsClosing() || !target || target.get() == this ||
++        !target->Logic() || target->Logic().IsClosing() || !_windowManager->ValidateMoveIdentity(args.Identity())) co_return;
++    const auto targetLogic = target->Logic();
++    const auto targetId = targetLogic.WindowProperties().WindowId();
++    const auto accepted = co_await targetLogic.AdoptMoveAsync(args.Token(), args.Identity(), args.TabIndex());
++    if (!accepted || _windowLogic != sourceLogic || sourceLogic.IsClosing() || target->Logic() != targetLogic ||
++        targetLogic.IsClosing() || _windowManager->GetWindowById(targetId) != target.get() ||
++        !_windowManager->ValidateMoveIdentity(args.Identity())) co_return;
++    committed = content.CommitMove(args.Token(), args.Identity());
+ }
+ 
+ // Page -> us -> manager -> monarch
+@@ -1230,5 +1277,12 @@ void AppHost::_handleMoveContent(const winrt::Windows::Foundation::IInspectable&
+ void AppHost::_handleReceiveContent(const winrt::Windows::Foundation::IInspectable& /* sender */,
+                                     winrt::TerminalApp::RequestReceiveContentArgs args)
+ {
+-    (void)args;
++    const auto strong = shared_from_this();
++    if (!_windowLogic || _windowLogic.IsClosing() || !args || args.TargetWindow() != _windowLogic.WindowProperties().WindowId()) return;
++    if (const auto found = _windowManager->GetWindowById(args.SourceWindow()); found && found != this)
++    {
++        const auto source = found->shared_from_this();
++        const auto logic = source->Logic();
++        if (logic && !logic.IsClosing()) logic.SendContentToOther(args);
++    }
+ }
+diff --git a/src/cascadia/WindowsTerminal/WindowEmperor.h b/src/cascadia/WindowsTerminal/WindowEmperor.h
+index afb0f37..88154b1 100644
+--- a/src/cascadia/WindowsTerminal/WindowEmperor.h
++++ b/src/cascadia/WindowsTerminal/WindowEmperor.h
+@@ -40,7 +40,8 @@ public:
+     HWND GetMainWindow() const noexcept;
+     AppHost* GetWindowById(uint64_t id) const noexcept;
+     AppHost* GetWindowByName(std::wstring_view name) const noexcept;
+-    void CreateNewWindow(winrt::TerminalApp::WindowRequestedArgs args);
++    std::shared_ptr<AppHost> CreateNewWindow(winrt::TerminalApp::WindowRequestedArgs args, bool emptyTransferPeer = false);
++    bool ValidateMoveIdentity(const winrt::TerminalApp::ConnectorMoveIdentity& identity) const noexcept;
+     void Run(int nCmdShow);
+ 
+ private:
+@@ -48,6 +49,8 @@ private:
+     const std::wstring _displayLabel;
+     std::shared_ptr<Connector::Bootstrap::WindowMessage> _availabilityMessage, _presentMessage;
+     bool _initialWindowCreated = false;
++    uint64_t _nextWindowId{};
++    std::optional<Connector::Shell::ConnectorAvailability> _lastAvailability;
+     int _connectorShowWindow = SW_SHOWNORMAL;
+     struct SummonWindowSelectionArgs
+     {
+diff --git a/src/cascadia/WindowsTerminal/WindowEmperor.cpp b/src/cascadia/WindowsTerminal/WindowEmperor.cpp
+index 0e31723..9fe3c50 100644
+--- a/src/cascadia/WindowsTerminal/WindowEmperor.cpp
++++ b/src/cascadia/WindowsTerminal/WindowEmperor.cpp
+@@ -3,6 +3,7 @@
+ 
+ #include "pch.h"
+ #include "WindowEmperor.h"
++#include "../TerminalApp/ConnectorMoveIdentity.h"
+ 
+ #include <CoreWindow.h>
+ #include <LibraryResources.h>
+@@ -77,7 +78,20 @@ AppHost* WindowEmperor::GetWindowByName(std::wstring_view name) const noexcept
+     return nullptr;
+ }
+ 
+-void WindowEmperor::CreateNewWindow(winrt::TerminalApp::WindowRequestedArgs args)
++bool WindowEmperor::ValidateMoveIdentity(const winrt::TerminalApp::ConnectorMoveIdentity& identity) const noexcept
++{
++    if (!_connectorClient || _connectorClient->IsStopped() || identity.ProcessId != GetCurrentProcessId() || !identity.ContentId ||
++        identity.LaunchId != Connector::Presentation::MoveGuid(_connectorClient->LaunchId()) ||
++        identity.ContextId != Connector::Presentation::MoveGuid(_connectorClient->ContextId())) return false;
++    Connector::Shell::ConnectorAvailability current{};
++    if (!_connectorClient->TryGetAvailability(current) || identity.Revision != current.InvalidationRevision) return false;
++    if (identity.Kind == static_cast<uint32_t>(Connector::Shell::ConnectorConnectionIdentityKind::Live))
++        return current.Available && identity.SessionId != winrt::guid{} && identity.Generation == current.Generation;
++    return identity.Kind == static_cast<uint32_t>(Connector::Shell::ConnectorConnectionIdentityKind::Ended) &&
++        identity.SessionId == winrt::guid{} && identity.Generation == 0;
++}
++
++std::shared_ptr<AppHost> WindowEmperor::CreateNewWindow(winrt::TerminalApp::WindowRequestedArgs args, bool emptyTransferPeer)
+ {
+     _assertIsMainThread();
+ 
+@@ -85,7 +99,7 @@ void WindowEmperor::CreateNewWindow(winrt::TerminalApp::WindowRequestedArgs args
+     if (const auto command = args.Command(); command && (command.Connection() || !command.Commandline().empty())) throw winrt::hresult_access_denied();
+     uint64_t id = args.Id();
+     bool needsNewId = id == 0;
+-    uint64_t newId = 0;
++    uint64_t newId = _nextWindowId;
+ 
+     for (const auto& host : _windows)
+     {
+@@ -98,12 +112,23 @@ void WindowEmperor::CreateNewWindow(winrt::TerminalApp::WindowRequestedArgs args
+     {
+         args.Id(newId + 1);
+     }
+-
+-    auto host = std::make_shared<AppHost>(this, _app.Logic(), std::move(args), _displayLabel);
++    _nextWindowId = std::max(_nextWindowId, args.Id());
++
++    auto host = std::make_shared<AppHost>(this, _app.Logic(), std::move(args), _displayLabel, emptyTransferPeer);
++    // Keep provisional ownership local. Initialize may pump a close request
++    // before the host is registered; Page's durable closing marker must win.
++    auto closeUnpublished = wil::scope_exit([&]() noexcept {
++        try { host->Close(); } CATCH_LOG();
++        _postQuitMessageIfNeeded();
++    });
+     host->Initialize();
++    if (host->Logic() && !host->Logic().IsClosing())
++        host->Logic().SetShellCreationAvailable(_connectorClient->CanCreateConnection());
++    if (!host->Logic() || host->Logic().IsClosing() || _connectorClient->IsStopped()) return nullptr;
+ 
++    _windows.emplace_back(host);
+     _windowCount += 1;
+-    _windows.emplace_back(std::move(host));
++    closeUnpublished.release();
+ 
+     if (_windowCount == 1)
+     {
+@@ -127,6 +152,7 @@ void WindowEmperor::CreateNewWindow(winrt::TerminalApp::WindowRequestedArgs args
+             }
+         }
+     }
++    return host;
+ }
+ 
+ AppHost* WindowEmperor::_mostRecentWindow() const noexcept
+@@ -467,7 +493,24 @@ LRESULT WindowEmperor::_messageHandler(HWND window, UINT const message, WPARAM c
+         switch (message)
+         {
+         case WM_CONNECTOR_AVAILABILITY:
++        {
+             if (!_availabilityMessage || !_availabilityMessage->Consume()) return 0;
++            Connector::Shell::ConnectorAvailability current{};
++            if (_connectorClient->TryGetAvailability(current))
++            {
++                if (_lastAvailability && (_lastAvailability->Generation != current.Generation ||
++                    _lastAvailability->InvalidationRevision != current.InvalidationRevision))
++                    _app.Logic().ContentManager().InvalidateMoves(false);
++                _lastAvailability = current;
++            }
++            // Capacity notifications also cover local pre-Start reservations.
++            // Re-query per peer outside all route locks; callbacks may reenter
++            // and remove windows, so retain owners and recheck membership.
++            const auto peers = _windows;
++            for (const auto& host : peers)
++                if (std::find(_windows.begin(), _windows.end(), host) != _windows.end() &&
++                    host->Logic() && !host->Logic().IsClosing())
++                    host->Logic().SetShellCreationAvailable(_connectorClient->CanCreateConnection());
+             if (!_initialWindowCreated && !_connectorClient->IsStopped())
+             {
+                 _initialWindowCreated = true;
+@@ -476,66 +519,30 @@ LRESULT WindowEmperor::_messageHandler(HWND window, UINT const message, WPARAM c
+                 CreateNewWindow(TerminalApp::WindowRequestedArgs{0, initial});
+             }
+             return 0;
++        }
+         case WM_CONNECTOR_PRESENT:
+             if (!_presentMessage || !_presentMessage->Consume() || _connectorClient->IsStopped()) return 0;
+             if (const auto host = _mostRecentWindow()) host->HandleSummon(TerminalApp::SummonWindowBehavior{});
+             return 0;
+         case WM_CONNECTOR_STOPPED:
+-            if (_connectorClient->IsStopped()) PostQuitMessage(ERROR_BROKEN_PIPE);
++            if (_connectorClient->IsStopped())
++            {
++                _app.Logic().ContentManager().InvalidateMoves(true);
++                PostQuitMessage(ERROR_BROKEN_PIPE);
++            }
+             return 0;
+         case WM_CLOSE_TERMINAL_WINDOW:
+         {
+-            const auto globalSettings = _app.Logic().Settings().GlobalSettings();
+-            // Keep the last window in the array so that we can persist it on exit.
+-            // We check for AllowHeadless(), as that being true prevents us from ever quitting in the first place.
+-            // (= If we avoided closing the last window you wouldn't be able to reach a headless state.)
+-            const auto shouldKeepWindow =
+-                _windows.size() == 1 &&
+-                globalSettings.ShouldUsePersistedLayout() &&
+-                !globalSettings.AllowHeadless();
+-
+-            if (!shouldKeepWindow)
+-            {
+-                // Did the window counter get out of sync? It shouldn't.
+-                assert(_windowCount == gsl::narrow_cast<int32_t>(_windows.size()));
+-
+-                // !!! NOTE !!!
+-                // At least theoretically the lParam pointer may be invalid.
+-                // We should only access it if we find it in our _windows array.
+-                const auto host = reinterpret_cast<AppHost*>(lParam);
+-                auto it = _windows.begin();
+-                const auto end = _windows.end();
+-
+-                for (; it != end; ++it)
+-                {
+-                    if (host == it->get())
+-                    {
+-                        // NOTE: AppHost::Close is highly non-trivial.
+-                        //
+-                        // It _may_ call into XAML, which _may_ pump the message loop, which would then recursively
+-                        // re-enter this function, which _may_ then handle another WM_CLOSE_TERMINAL_WINDOW,
+-                        // which would change the _windows array, and invalidate our iterator and crash.
+-                        //
+-                        // We can prevent this by deferring Close() until after the erase() call.
+-                        //
+-                        // Wrapping it in an exception handler will prevent us from losing track of the window count, at
+-                        // the perceived cost of leaking all the resources. However, the resources were being leaked
+-                        // anyway (since we threw and exited this message handler) so this at least gives back our
+-                        // deterministic window count management.
+-                        const auto strong = *it;
+-                        _windows.erase(it);
+-                        try
+-                        {
+-                            strong->Close();
+-                        }
+-                        CATCH_LOG();
+-                        break;
+-                    }
+-                }
+-            }
+-
+-            // Counterpart specific to CreateNewWindow().
++            // Every peer has the same lifetime. Claim the exact registered host
++            // and decrement before Close() can pump messages or post duplicates.
++            const auto requested = reinterpret_cast<AppHost*>(lParam);
++            const auto it = std::find_if(_windows.begin(), _windows.end(),
++                [requested](const auto& host) { return host.get() == requested; });
++            if (it == _windows.end()) return 0;
++            const auto strong = *it;
++            _windows.erase(it);
+             _windowCount -= 1;
++            try { strong->Close(); } CATCH_LOG();
+             _postQuitMessageIfNeeded();
+             return 0;
+         }
+diff --git a/src/cascadia/TerminalApp/TerminalPaneContent.h b/src/cascadia/TerminalApp/TerminalPaneContent.h
+index c3a1819..a6f77de 100644
+--- a/src/cascadia/TerminalApp/TerminalPaneContent.h
++++ b/src/cascadia/TerminalApp/TerminalPaneContent.h
+@@ -6,6 +6,8 @@
+ #include "BellEventArgs.g.h"
+ #include "BasicPaneEvents.h"
+ 
++namespace TerminalAppLocalTests { class ConnectorTransferTests; }
++
+ namespace winrt::TerminalApp::implementation
+ {
+     struct TerminalSettingsCache;
+@@ -58,6 +60,9 @@ namespace winrt::TerminalApp::implementation
+         // See BasicPaneEvents for most generic event definitions
+ 
+     private:
++        friend class TerminalAppLocalTests::ConnectorTransferTests;
++        void _ApplyConnectionEndPolicy(winrt::Microsoft::Terminal::TerminalConnection::ConnectionState previousConnectionState,
++            winrt::Microsoft::Terminal::TerminalConnection::ConnectionState newConnectionState, bool admissionRefused);
+         winrt::Microsoft::Terminal::Control::TermControl _control{ nullptr };
+         winrt::Microsoft::Terminal::TerminalConnection::ConnectionState _connectionState{ winrt::Microsoft::Terminal::TerminalConnection::ConnectionState::NotConnected };
+         winrt::Microsoft::Terminal::Settings::Model::Profile _profile{ nullptr };
+diff --git a/src/cascadia/TerminalApp/TerminalPaneContent.cpp b/src/cascadia/TerminalApp/TerminalPaneContent.cpp
+index 39b0532..216bd0d 100644
+--- a/src/cascadia/TerminalApp/TerminalPaneContent.cpp
++++ b/src/cascadia/TerminalApp/TerminalPaneContent.cpp
+@@ -3,6 +3,7 @@
+ 
+ #include "pch.h"
+ #include "TerminalPaneContent.h"
++#include "../TerminalConnection/ConnectorConnection.h"
+ 
+ #include <mmsystem.h>
+ 
+@@ -215,12 +216,29 @@ namespace winrt::TerminalApp::implementation
+         // parent will register its own event handler. That event handler will get
+         // fired after this handler returns, and will properly cleanup state.
+ 
++        _ApplyConnectionEndPolicy(previousConnectionState, newConnectionState,
++            ::Connector::Shell::IsConnectorAdmissionRefused(_control.Connection()));
++    }
++
++    void TerminalPaneContent::_ApplyConnectionEndPolicy(ConnectionState previousConnectionState,
++        ConnectionState newConnectionState, bool admissionRefused)
++    {
++        if (admissionRefused)
++        {
++            // Internal admission cleanup is not a manual close request. It must
++            // bypass read-only/window prompts and Never, without closing peers.
++            const auto lifetime = get_strong();
++            _removeControlEvents();
++            _control.Close();
++            CloseRequested.raise(nullptr, nullptr);
++            return;
++        }
+         if (previousConnectionState < ConnectionState::Connected && newConnectionState >= ConnectionState::Failed)
+         {
+             // A failure to complete the connection (before it has _connected_) is not covered by "closeOnExit".
+             // This is to prevent a misconfiguration (closeOnExit: always, startingDirectory: garbage) resulting
+             // in Terminal flashing open and immediately closed.
+-            co_return;
++            return;
+         }
+ 
+         if (_profile)

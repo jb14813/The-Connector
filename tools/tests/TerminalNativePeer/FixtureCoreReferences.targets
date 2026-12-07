@@ -1,0 +1,8 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Evaluation only: fixture OutDir/IntDir must not redirect existing libs. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Control.UnitTests'">
+    <ProjectReference Update="@(ProjectReference)">
+      <GlobalPropertiesToRemove>OutDir;IntDir;%(GlobalPropertiesToRemove)</GlobalPropertiesToRemove>
+    </ProjectReference>
+  </ItemGroup>
+</Project>

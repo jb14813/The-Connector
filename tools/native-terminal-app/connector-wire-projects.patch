@@ -1,0 +1,60 @@
+diff --git a/src/cascadia/TerminalConnection/TerminalConnection.vcxproj b/src/cascadia/TerminalConnection/TerminalConnection.vcxproj
+index 2c7d276..abb8e8a 100644
+--- a/src/cascadia/TerminalConnection/TerminalConnection.vcxproj
++++ b/src/cascadia/TerminalConnection/TerminalConnection.vcxproj
+@@ -18,7 +18,8 @@
+   <Import Project="$(OpenConsoleDir)src\cppwinrt.build.pre.props" />
+   <ItemGroup>
+     <ClInclude Include="AzureClientID.h" />
+-    <ClInclude Include="BaseTerminalConnection.h" />
++    <ClInclude Include="BaseTerminalConnection.h" />
++    <ClInclude Include="ConnectorWire.h" />
+     <ClInclude Include="ConnectionInformation.h">
+       <DependentUpon>ConnectionInformation.idl</DependentUpon>
+     </ClInclude>
+@@ -35,7 +36,10 @@
+     </ClInclude>
+   </ItemGroup>
+   <ItemGroup>
+-    <ClCompile Include="CTerminalHandoff.cpp" />
++    <ClCompile Include="CTerminalHandoff.cpp" />
++    <ClCompile Include="ConnectorWire.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++    </ClCompile>
+     <ClCompile Include="init.cpp" />
+     <ClCompile Include="ConnectionInformation.cpp">
+       <DependentUpon>ConnectionInformation.idl</DependentUpon>
+@@ -99,4 +103,4 @@
+   <Import Project="$(SolutionDir)build\rules\CollectWildcardResources.targets" />
+   <!-- This -must- go after cppwinrt.build.post.props because that includes many VS-provided props including appcontainer.common.props, which stomps on what cppwinrt.targets did. -->
+   <Import Project="$(OpenConsoleDir)src\common.nugetversions.targets" />
+-</Project>
+\ No newline at end of file
++</Project>
+diff --git a/src/cascadia/ut_app/TerminalApp.UnitTests.vcxproj b/src/cascadia/ut_app/TerminalApp.UnitTests.vcxproj
+index 1eba240..f7018db 100644
+--- a/src/cascadia/ut_app/TerminalApp.UnitTests.vcxproj
++++ b/src/cascadia/ut_app/TerminalApp.UnitTests.vcxproj
+@@ -22,7 +22,11 @@
+   <!-- ========================= Cpp Files ======================== -->
+   <ItemGroup>
+     <ClCompile Include="JsonUtilsTests.cpp" />
+-    <ClCompile Include="FzfTests.cpp" />
++    <ClCompile Include="FzfTests.cpp" />
++    <ClCompile Include="ConnectorWireTests.cpp" />
++    <ClCompile Include="..\TerminalConnection\ConnectorWire.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++    </ClCompile>
+     <ClCompile Include="precomp.cpp">
+       <PrecompiledHeader>Create</PrecompiledHeader>
+     </ClCompile>
+@@ -100,4 +104,7 @@
+     </PostBuildEvent>
+   </ItemDefinitionGroup>
+-
++
+-</Project>
++  <Target Name="CopyConnectorWireFixtures" AfterTargets="Build">
++    <Copy SourceFiles="$(ProjectDir)ConnectorFrames.json" DestinationFolder="$(OutDir)" />
++  </Target>
++</Project>

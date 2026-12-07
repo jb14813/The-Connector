@@ -1,0 +1,12 @@
+autom4te.cache/
+**/autom4te.cache/
+*~
+*.orig
+*.bak
+vendor_src/
+compile/
+test_pipe_server/bin/
+test_pipe_server/obj/
+integration_tests/**/bin/
+integration_tests/**/obj/
+.config.cache

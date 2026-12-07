@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tailwatch · The Connector</title>
+<style>
+:root{color-scheme:dark;font-family:"Segoe UI",sans-serif;background:#18222d;color:#eef3f7;--muted:#a1afbd;--line:#44505c;--active:#69d6c5}*{box-sizing:border-box}body{margin:0}header{position:sticky;top:0;z-index:2;background:#202d3b;border-bottom:1px solid var(--line);padding:16px 24px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}h1{font-size:23px;margin:0;letter-spacing:-.6px}h1 span{font-weight:400;color:var(--muted);font-size:13px;margin-left:10px;letter-spacing:0}.controls{display:flex;gap:10px;margin-left:auto;align-items:center;flex-wrap:wrap}input,button,select{font:inherit;color:inherit;background:#2a3949;border:1px solid #64717d;border-radius:5px;padding:8px 12px}input{width:195px}button{cursor:pointer}button:disabled{cursor:wait;opacity:.55}a{color:inherit}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--active);outline-offset:4px}.info{padding:14px 24px;display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;align-items:center}.info strong{color:#edf3f8;font-weight:600}#scan{margin-left:auto}#progress{height:2px;background:#304455}#progress div{height:100%;background:var(--active);width:0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;padding:8px 24px 24px;align-items:start}.card{background:#2a333e;border:1px solid #505b67;border-radius:7px;overflow:hidden;color:#b7c0c9}.card.active{background:#243d49;border-color:#68b9af;color:#f0f7f7}.card.inactive .track{opacity:.38}.card.inactive .route{color:#b7c0c9}.card summary{cursor:pointer;list-style:none}.card summary::-webkit-details-marker{display:none}.card-head{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:14px 16px 0}.tail{font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:26px;letter-spacing:.6px;font-weight:600}.badge{font-size:12px;display:flex;align-items:center;gap:6px}.dot{width:7px;height:7px;background:#8e9aa6;border-radius:50%}.active .dot{background:var(--active);box-shadow:0 0 8px #69d6c544}.aircraft{font-size:12px;padding:3px 16px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#aebcc9}.flight-strip{position:relative;height:96px;margin:10px 16px 0;background:#1d2833;border-radius:4px;overflow:hidden}.active .flight-strip{background:#1a323d}.track{position:absolute;inset:0;width:100%;height:100%;color:#a5cad0}.active .track{color:var(--active)}.track-caption{position:absolute;bottom:6px;left:9px;font-size:10px;color:#aab8c4;background:#1d2833d9;padding:2px 5px;border-radius:3px}.route{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px 3px;color:#e1ebf1}.airport-code{font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:23px;font-weight:600}.route-line{height:1px;flex:1;background:#728898;position:relative;margin:0 8px}.route-line:after{content:'✈';position:absolute;left:45%;top:-12px;background:#2a333e;padding:0 7px;color:#a7b8c6}.active .route-line:after{background:#243d49;color:var(--active)}.locations{display:flex;justify-content:space-between;gap:12px;padding:0 16px;font-size:11px;color:#aebcc9}.locations span{max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.locations span:last-child{text-align:right}.foot{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:13px 16px;font-size:12px}.active .age{color:var(--active)}.expand{color:#a8b6c3}.expand:after{content:'⌄';margin-left:6px}details[open] .expand:after{content:'⌃'}.detail-body{border-top:1px solid #4d5c68;margin:0 16px;padding:12px 0;font-size:12px}.detail-body dl{display:grid;grid-template-columns:95px 1fr;gap:8px;margin:0}.detail-body dt{color:#a9b6c2}.detail-body dd{margin:0;text-align:right;color:#dae2e8}.card-link{display:flex;justify-content:space-between;border-top:1px solid #45515d;padding:10px 16px;font-size:12px}.card-link a{text-decoration:none}.card-link a:hover{text-decoration:underline}.empty{padding:60px 24px;text-align:center;color:var(--muted)}#notice{color:#ebc58e;padding:0 24px;font-size:13px}#audit{margin:0 24px 24px;font-size:12px;color:#abb9c6}#audit summary{cursor:pointer}#audit-list{columns:3;line-height:1.9;overflow-wrap:anywhere;margin-top:10px}footer{padding:0 24px 20px;font-size:11px;color:#8e9eac}@media(max-width:620px){header{padding:14px 16px;gap:12px}.controls{margin-left:0;width:100%;gap:6px}.controls input{flex:1;min-width:100px;width:100px}.grid{padding:8px 12px 20px}.info{padding:12px 16px;gap:8px}#scan{margin-left:0;width:100%}h1 span{display:inline}#audit-list{columns:1}}
+.identity{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}.serial{font-size:13px;color:#b6c5d0;font-weight:500}.active .serial{color:#c8e7e2}.card-head{align-items:flex-start}.badge{padding-top:7px;white-space:nowrap}
+.company{padding:7px 16px 0;color:#aebdcb;font-size:12px;line-height:1.4}.active .company{color:#cde7e5}#company{max-width:255px}.controls{max-width:100%}.company-label{color:#97a8b7;margin-right:5px}
+[hidden]{display:none!important}.airport-code{overflow-wrap:anywhere;min-width:0}.badge{min-width:68px}.detail-body dl{grid-template-columns:110px 1fr}
+.foot{justify-content:flex-end}.card-link{align-items:center;gap:10px}.card-link .age{margin-left:auto;text-align:right;font-size:11px}
+.company-groups{padding:8px 24px 24px}.company-group{margin-bottom:28px}.company-group h2{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 12px;font-size:16px;font-weight:600;color:#d9e5ee}.group-count{font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap}.company-group .grid{padding:0}@media(max-width:620px){.company-groups{padding:8px 12px 20px}.company-group h2{font-size:14px;flex-wrap:wrap;gap:4px}}
+.location-details{display:flex;align-items:center;gap:12px;padding:0 16px 12px}.location-details .locations{padding:0;flex:1;min-width:0}.location-details .expand{margin-left:auto;flex-shrink:0;font-size:12px}.location-details .locations span:only-child{max-width:100%;text-align:left}
+.company-group h2{display:block;margin:4px 0 12px}.company-toggle{display:flex;align-items:center;gap:12px;width:100%;padding:8px 0;border:0;border-radius:0;background:none;font:inherit;text-align:left;color:inherit}.company-toggle .group-count{margin-left:auto}.company-toggle:after{content:"⌄";color:var(--muted)}.company-toggle[aria-expanded="true"]:after{content:"⌃"}.company-toggle:disabled{opacity:1;cursor:default}.company-toggle:hover:not(:disabled){color:var(--active)}@media(max-width:620px){.company-toggle{flex-wrap:wrap;gap:6px}.company-toggle .group-count{font-size:11px}}
+.refresh-status{display:inline-flex;align-items:center;gap:8px;margin-left:auto}.refresh-button{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:4px;background:transparent;border:0;color:#b5c6d4}.refresh-button:hover:not(:disabled){color:var(--active);background:#2a3949}.refresh-button:disabled{cursor:default}.refresh-status #scan{margin:0}@media(max-width:620px){.refresh-status{margin-left:0;width:100%}.refresh-status #scan{width:auto}}
+.route-details{display:flex;align-items:center;gap:10px;padding:10px 16px}.route-details .route{flex:1;min-width:0;gap:8px;padding:0;justify-content:flex-start}.airport-inline{display:flex;align-items:baseline;gap:6px;flex:1;min-width:0}.route-details .airport-code{font-size:18px;flex-shrink:0;max-width:45%}.airport-name{font-size:11px;line-height:1.25;color:#aebcc9;overflow-wrap:anywhere;min-width:0}.route-arrow{font-size:13px;color:#91a5b6}.route-details .expand{margin-left:auto;font-size:11px;flex-shrink:0}.route-details .expand:after{margin-left:4px}
+</style>
+<header><h1>Tailwatch <span>The Connector / prototype</span></h1></header>
+<div id="progress"><div></div></div>
+<div class="info"><strong id="count">Loading tails…</strong><span>Flights within the last 7 days</span><span class="refresh-status"><span id="scan"></span><button id="refresh" class="refresh-button" type="button" aria-label="Refresh flight data" title="Refresh flight data"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M5.6 7a7.5 7.5 0 0 1 12.3-1.6L20 8M4 16l2.1 2.6A7.5 7.5 0 0 0 18.4 17"/></svg></button></span></div>
+<p id="notice" role="status"></p><main class="company-groups" id="grid"></main><div id="empty" class="empty" hidden></div>
+<details id="audit"><summary id="audit-title">Lookup results</summary><div id="audit-list"></div></details>
+<footer>FlightAware page data. Inactive aircraft are dimmed. Flight times use the airport’s time zone; last position uses your local time. Card times come from FlightAware. The last completed scan is shown above. Refreshes automatically every 5 minutes while this page is open.</footer>
+<script>
+const $ = id => document.getElementById(id);
+let snapshot = null;
+const nodes = new Map();
+const groups = new Map();
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const known = value => value != null && !['', 'unknown', 'unknown owner', 'unavailable', 'n/a', 'none', '—'].includes(String(value).trim().toLowerCase());
+function age(t) {
+  if (!t) return '';
+  const m = Math.max(0, Math.floor((Date.now()/1000-t)/60));
+  return m < 1 ? 'just now' : m < 60 ? `${m}m ago` : m < 1440 ? `${Math.floor(m/60)}h ${m%60}m ago` : `${Math.floor(m/1440)}d ago`;
+}
+function date(t, airport) {
+  if (!t) return '';
+  const zone = (airport?.TZ || '').replace(/^:/, '');
+  try {
+    return new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZoneName:'short', ...(zone ? {timeZone:zone} : {})}).format(new Date(t*1000));
+  } catch { return new Date(t*1000).toLocaleString(); }
+}
+function plot(points) {
+  if (!points?.length) return '';
+  const xs=points.map(p=>p[0]), ys=points.map(p=>p[1]);
+  const loX=Math.min(...xs), hiX=Math.max(...xs), loY=Math.min(...ys), hiY=Math.max(...ys);
+  const scale=Math.min(280/Math.max(hiX-loX,.005),66/Math.max(hiY-loY,.005));
+  const width=(hiX-loX)*scale, height=(hiY-loY)*scale;
+  const p=points.map(([x,y])=>[150-width/2+(x-loX)*scale,48+height/2-(y-loY)*scale]);
+  return `<svg class="track" viewBox="0 0 300 96" aria-label="Recorded flight track"><path d="M0 24H300M0 48H300M0 72H300M50 0V96M100 0V96M150 0V96M200 0V96M250 0V96" fill="none" stroke="currentColor" opacity=".10"/><polyline points="${p.map(v=>v.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="${p.at(-1)[0]}" cy="${p.at(-1)[1]}" r="3" fill="currentColor"/></svg><span class="track-caption">Recorded flight track</span>`;
+}
+function text(node, value) { if (node.textContent !== value) node.textContent = value; }
+function html(node, value) { if (node._content !== value) { node.innerHTML = value; node._content = value; } }
+function createCard(tail) {
+  const node=document.createElement('article');
+  node.className='card'; node.dataset.tail=tail;
+  node.innerHTML=`<details><summary aria-label="${esc(tail)} details"><div class="card-head"><span class="identity" data-field="identity"></span><span class="badge" data-field="status"></span></div><div class="flight-strip" data-field="track"></div><div class="route-details"><div class="route" data-field="route"></div><span class="expand">Details</span></div></summary><div class="detail-body"><dl data-field="details"></dl></div></details><div class="card-link"><a target="_blank" rel="noopener noreferrer">Open FlightAware ↗</a><span class="age" data-field="activity"></span></div>`;
+  node._fields=Object.fromEntries([...node.querySelectorAll('[data-field]')].map(n=>[n.dataset.field,n]));
+  nodes.set(tail,node);
+  return node;
+}
+function companyGroup(owner) {
+  const key=known(owner)?owner.trim().toUpperCase():'';
+  if(groups.has(key))return groups.get(key);
+  const section=document.createElement('section');
+  section.className='company-group'; section.dataset.company=key;
+  const heading=document.createElement('h2'), name=document.createElement('span'), count=document.createElement('span');
+  name.textContent=key?owner:'Other aircraft';
+  const button=document.createElement('button');
+  button.type='button'; button.className='company-toggle';
+  count.className='group-count'; button.append(name,count); heading.append(button);
+  heading.id=`company-heading-${groups.size}`;
+  section.setAttribute('aria-labelledby',heading.id);
+  const grid=document.createElement('div'); grid.className='grid';
+  grid.id=`company-cards-${groups.size}`; button.setAttribute('aria-controls',grid.id);
+  section.append(heading,grid);
+  const group={section,grid,count,button,visible:0,active:0,total:0,expanded:false};
+  button.addEventListener('click',()=>{group.expanded=!group.expanded;render();});
+  // Alphabetical companies; aircraft without a listed owner stay at the end.
+  const after=[...$('grid').children].find(n=>key&&(!n.dataset.company||key.localeCompare(n.dataset.company)<0));
+  $('grid').insertBefore(section,after||null);
+  groups.set(key,group);
+  return group;
+}
+function updateCard(node,c) {
+  const f=node._fields, origin=c.origin||{}, destination=c.destination||{};
+  node.className=`card ${c.active?'active':'inactive'}`;
+  html(f.identity,`<span class="tail">${esc(c.tail)}</span>${c.serials?.length?`<span class="serial">${esc(c.serials.join(' / '))}</span>`:''}`);
+  const flying=['enroute','airborne'].includes(c.status);
+  const status=c.active?'In flight':c.status==='arrived'?'Landed':flying?'Position stale':c.status==='cancelled'?'Cancelled':'Inactive';
+  html(f.status,`<i class="dot"></i>${status}`);
+  f.track.hidden=!c.track?.length;
+  const trackKey=JSON.stringify(c.track||[]);
+  if (node._trackKey!==trackKey) { html(f.track,plot(c.track)); node._trackKey=trackKey; }
+  const airportLabel=airport=>{
+    const code=airport.iata||airport.icao;
+    const name=known(airport.friendlyName)?airport.friendlyName:airport.friendlyLocation;
+    if(!known(code)&&!known(name))return '';
+    return `<span class="airport-inline" title="${esc([code,name,airport.friendlyLocation].filter(known).join(' · '))}">${known(code)?`<span class="airport-code">${esc(code)}</span>`:''}${known(name)?`<span class="airport-name">${esc(name)}</span>`:''}</span>`;
+  };
+  const fromLabel=airportLabel(origin), toLabel=airportLabel(destination);
+  f.route.hidden=!fromLabel&&!toLabel;
+  html(f.route,`${fromLabel}${fromLabel&&toLabel?'<span class="route-arrow" aria-hidden="true">→</span>':''}${toLabel}`);
+  const activityAt=c.active?c.positionAt:c.lastActivity;
+  text(f.activity,`${c.active?'Last position':'Last flight'} ${age(activityAt)}`);
+  f.activity.title=`${c.active?'FlightAware position timestamp':'Most recent recorded flight activity'}: ${date(activityAt,c.active?null:(destination.TZ?destination:origin))}`;
+  const rows=[];
+  const add=(label,value)=>{if(known(value))rows.push(`<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`)};
+  add('System SN',c.serials?.join(', ')); add('Owner',c.owner);
+  add('Flight status',c.status); add('From',origin.friendlyName); add('To',destination.friendlyName);
+  for(const [times,airport,actual,planned] of [[c.departure,origin,'Departed','Departure'],[c.arrival,destination,'Landed','Arrival']]) {
+    const t=times||{};
+    if(t.actual)add(actual,date(t.actual,airport));
+    else if(t.estimated)add(`${planned} (est.)`,date(t.estimated,airport));
+    else if(t.scheduled)add(`${planned} (sched.)`,date(t.scheduled,airport));
+  }
+  add('Aircraft',known(c.aircraft)?`${c.aircraft}${known(c.type)?' ('+c.type+')':''}`:c.type);
+  if(c.positionAt)add('Last position',date(c.positionAt));
+  html(f.details,rows.join(''));
+  node.querySelector('a').href=c.url;
+}
+function render() {
+  if(!snapshot)return;
+  const now=Date.now()/1000;
+  const all=snapshot.cards.filter(c=>c.lastActivity>=now-7*86400).map(c=>({...c,active:c.active&&now-c.checkedAt<1200&&now-c.positionAt<1200}));
+  // Sort only first arrival. Existing nodes never move; new tails append.
+  if(!nodes.size)all.sort((a,b)=>Number(b.active)-Number(a.active)||a.tail.localeCompare(b.tail));
+  const present=new Set(); let visible=0;
+  for(const group of groups.values()){group.visible=0;group.active=0;group.total=0;}
+  for(const c of all) {
+    present.add(c.tail);
+    const node=nodes.get(c.tail)||createCard(c.tail);
+    const group=companyGroup(c.owner);
+    if(node.parentElement!==group.grid)group.grid.append(node);
+    updateCard(node,c);
+    group.total++;if(c.active)group.active++;
+    const matches=group.expanded||c.active;
+    node.hidden=!matches;
+    if(matches){visible++;group.visible++;}
+  }
+  for(const [tail,node] of nodes)if(!present.has(tail))node.hidden=true;
+  for(const group of groups.values()){
+    group.section.hidden=group.total===0;
+    const expanded=group.expanded;
+    group.button.setAttribute('aria-expanded',String(expanded));
+    group.button.title=expanded?'Show in-flight aircraft only':'Show all recent aircraft for this company';
+    text(group.count,`${group.active} in flight · ${group.total} aircraft`);
+  }
+  const orderedGroups=[...groups.values()].sort((a,b)=>
+    Number(b.active>0)-Number(a.active>0)||
+    (a.section.dataset.company||'\uffff').localeCompare(b.section.dataset.company||'\uffff'));
+  // Move a whole section only when its activity tier or company ordering changes.
+  orderedGroups.forEach((group,index)=>{
+    const current=$('grid').children[index];
+    if(current!==group.section)$('grid').insertBefore(group.section,current||null);
+  });
+  text($('count'),`${visible} tails · ${all.filter(c=>c.active).length} in flight`);
+  const cached=snapshot.cached?` · ${snapshot.cached} cached`:'';
+  const duration=snapshot.finished&&snapshot.started?Math.max(0,Math.round(snapshot.finished-snapshot.started)):0;
+  const lastChecked=snapshot.finished?`Last checked ${age(snapshot.finished)}`:'';
+  text($('scan'),snapshot.running?`${lastChecked?lastChecked+' · ':''}Checking ${snapshot.checked}/${snapshot.total}…`:lastChecked);
+  $('scan').title=snapshot.finished?`Last completed scan: ${date(snapshot.finished)}. ${snapshot.fetched??snapshot.checked} fetched${cached} in ${duration}s. Automatic refresh every 5 minutes while open; cached results retain their original FlightAware timestamps.`:'Initial scan in progress';
+  $('refresh').disabled=refreshing||snapshot.running||now<(snapshot.cooldownUntil||0);
+  $('refresh').setAttribute('aria-busy',String(refreshing||snapshot.running));
+  $('progress').firstElementChild.style.width=`${snapshot.total?snapshot.checked/snapshot.total*100:0}%`;
+  text($('notice'),snapshot.notice||'');
+  $('empty').hidden=visible>0;
+  text($('empty'),[...groups.values()].some(g=>g.total)?'No aircraft currently in flight. Expand a company to see its recent aircraft.':snapshot.running?'Looking for recent flights. Cards appear as each tail is checked.':'No flights found within the last 7 days.');
+  const excluded=Object.entries(snapshot.results).filter(([,reason])=>reason!=='Shown');
+  text($('audit-title'),`${excluded.length} tails without a current result — lookup results`);
+  html($('audit-list'),excluded.map(([tail,reason])=>`<div>${esc(tail)}: ${esc(reason)}</div>`).join(''));
+}
+const AUTO_REFRESH_SECONDS=300;
+let polling=false, refreshing=false, lastRefreshAttempt=0;
+function shouldAutoRefresh(state,now,lastAttempt) {
+  if(!state||state.running||now<(state.cooldownUntil||0)||now-lastAttempt<30)return false;
+  const lastScan=state.started||state.finished||0;
+  return now-lastScan>=AUTO_REFRESH_SECONDS;
+}
+async function refreshFlights() {
+  if(refreshing||snapshot?.running||Date.now()/1000<(snapshot?.cooldownUntil||0))return;
+  refreshing=true;lastRefreshAttempt=Date.now()/1000;
+  if(snapshot)render();
+  try {
+    const response=await fetch('/api/refresh',{method:'POST',signal:AbortSignal.timeout(8000)});
+    if(!response.ok)throw Error();
+    // The next local poll picks up scan progress; do not start a second request
+    // from an older snapshot while the server accepts this one.
+    if(snapshot)snapshot.running=true;
+  } catch {
+    text($('notice'),'Refresh failed. The next automatic attempt will retry.');
+  } finally {refreshing=false;}
+}
+async function poll() {
+  if(polling)return;
+  polling=true;
+  try {
+    const response=await fetch('/api/cards',{signal:AbortSignal.timeout(8000)});
+    if(!response.ok)throw Error('Could not read snapshot');
+    snapshot=await response.json();render();
+    if(shouldAutoRefresh(snapshot,Date.now()/1000,lastRefreshAttempt))await refreshFlights();
+  } catch {
+    render();text($('notice'),'The local collector is unavailable. Previously checked cards may be stale.');
+  } finally {polling=false;}
+}
+$('refresh').addEventListener('click',async()=>{await refreshFlights();await poll();});
+// The page owns the timer: closing it stops automatic refresh requests. Use the
+// shared scan timestamp so multiple open views do not schedule separate scans.
+poll();setInterval(poll,3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();});
+window.addEventListener('pageshow',poll);
+</script>
+</html>

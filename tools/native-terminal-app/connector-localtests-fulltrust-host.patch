@@ -1,0 +1,87 @@
+diff --git a/src/cascadia/LocalTests_TerminalApp/TestHostApp/Package.appxmanifest b/src/cascadia/LocalTests_TerminalApp/TestHostApp/Package.appxmanifest
+index f2beb37..1626bb1 100644
+--- a/src/cascadia/LocalTests_TerminalApp/TestHostApp/Package.appxmanifest
++++ b/src/cascadia/LocalTests_TerminalApp/TestHostApp/Package.appxmanifest
+@@ -1,5 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3" IgnorableNamespaces="uap mp uap3">
++<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3" xmlns:uap4="http://schemas.microsoft.com/appx/manifest/uap/windows10/4" xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10" xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" IgnorableNamespaces="uap mp uap3 uap4 uap10 rescap">
+   <Identity Name="WindowsTerminal.TestHost" Publisher="CN=Windows Terminal Team" Version="1.0.0.0" />
+   <mp:PhoneIdentity PhoneProductId="fba054a7-f1a1-4cb7-bb21-4949919af2f5" PhonePublisherId="00000000-0000-0000-0000-000000000000" />
+   <Properties>
+@@ -9,13 +9,13 @@
+     <uap:SupportedUsers>multiple</uap:SupportedUsers>
+   </Properties>
+   <Dependencies>
+-    <TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.17763.0" MaxVersionTested="10.0.22621.0" />
++    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.22621.0" />
+   </Dependencies>
+   <Resources>
+     <Resource Language="x-generate" />
+   </Resources>
+   <Applications>
+-    <Application Id="taef.executionengine.universal.App" Executable="$targetnametoken$.exe" EntryPoint="TestHostApp.App">
++    <Application Id="taef.executionengine.universal.App" Executable="$targetnametoken$.exe" EntryPoint="TestHostApp.App" uap10:RuntimeBehavior="windowsApp" uap10:TrustLevel="mediumIL">
+       <uap:VisualElements DisplayName="TestHostApp" Square150x150Logo="taef.png" Square44x44Logo="taef.png" Description="TestHostApp" BackgroundColor="transparent">
+         <uap:DefaultTile Wide310x150Logo="taef.png">
+         </uap:DefaultTile>
+@@ -30,4 +30,8 @@
+       </Extensions>
+     </Application>
+   </Applications>
++  <Capabilities>
++    <rescap:Capability Name="runFullTrust" />
++    <uap4:CustomCapability Name="Microsoft.coreAppActivation_8wekyb3d8bbwe" />
++  </Capabilities>
+ </Package>
+diff --git a/src/cascadia/LocalTests_TerminalApp/TestHostApp/TestHostApp.vcxproj b/src/cascadia/LocalTests_TerminalApp/TestHostApp/TestHostApp.vcxproj
+index 875fd0a..26f4525 100644
+--- a/src/cascadia/LocalTests_TerminalApp/TestHostApp/TestHostApp.vcxproj
++++ b/src/cascadia/LocalTests_TerminalApp/TestHostApp/TestHostApp.vcxproj
+@@ -73,6 +73,7 @@
+   </ItemDefinitionGroup>
+ 
+   <ItemGroup>
++    <ClInclude Include="ConnectorTestIsolation.h" />
+     <ClInclude Include="pch.h" />
+     <ClInclude Include="UnitTestApp.xaml.h">
+       <DependentUpon>UnitTestApp.xaml</DependentUpon>
+@@ -87,6 +88,7 @@
+     <AppxManifest Include="Package.appxmanifest">
+       <SubType>Designer</SubType>
+     </AppxManifest>
++    <Content Include="TestHostDevelopment.sccd" />
+   </ItemGroup>
+   <ItemGroup>
+     <ClCompile Include="UnitTestApp.xaml.cpp">
+@@ -139,6 +141,10 @@
+     <TestDll Include="$(OpenConsoleCommonOutDir)\LocalTests_TerminalApp\TerminalApp.LocalTests.dll" />
+   </ItemGroup>
+ 
++  <Target Name="CopyTestHostDevelopmentCapability" AfterTargets="Build">
++    <Copy SourceFiles="$(ProjectDir)TestHostDevelopment.sccd" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
++  </Target>
++
+   <Target Name="AfterBuild" Inputs="@(TestDll)" Outputs="@(TestDll->'$(TargetDir)'\%(Filename)%(Extension)')">
+ 
+     <!-- Use this to auto-find all the dll's that TerminalConnection produces. We
+diff --git a/src/cascadia/LocalTests_TerminalApp/TestHostApp/UnitTestApp.xaml.cpp b/src/cascadia/LocalTests_TerminalApp/TestHostApp/UnitTestApp.xaml.cpp
+index aaebad2..550893b 100644
+--- a/src/cascadia/LocalTests_TerminalApp/TestHostApp/UnitTestApp.xaml.cpp
++++ b/src/cascadia/LocalTests_TerminalApp/TestHostApp/UnitTestApp.xaml.cpp
+@@ -2,6 +2,7 @@
+ // Copyright (c) Microsoft Corporation. All Rights Reserved.
+ //-----------------------------------------------------------
+ #include "pch.h"
++#include "ConnectorTestIsolation.h"
+ 
+ namespace TestHostApp
+ {
+@@ -11,6 +12,7 @@ namespace TestHostApp
+     /// </summary>
+     App::App()
+     {
++        ConnectorTestIsolation::Initialize();
+         InitializeComponent();
+     }
+ 

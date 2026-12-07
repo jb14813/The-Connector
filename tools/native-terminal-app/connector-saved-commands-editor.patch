@@ -1,0 +1,11 @@
+diff --git a/src/cascadia/TerminalApp/TerminalPage.cpp b/src/cascadia/TerminalApp/TerminalPage.cpp
+--- a/src/cascadia/TerminalApp/TerminalPage.cpp
++++ b/src/cascadia/TerminalApp/TerminalPage.cpp
+@@ -1402,6 +1402,7 @@
+     void TerminalPage::_KeyDownHandler(const Windows::Foundation::IInspectable& /*sender*/, const Windows::UI::Xaml::Input::KeyRoutedEventArgs& e)
+     {
++        if (_savedCommands && _savedCommands->IsEditing()) return;
+         const auto keyStatus = e.KeyStatus();
+         const auto vkey = gsl::narrow_cast<WORD>(e.OriginalKey());
+         const auto scanCode = gsl::narrow_cast<WORD>(keyStatus.ScanCode);
+         const auto modifiers = _GetPressedModifierKeys();

@@ -1,0 +1,165 @@
+diff --git a/src/cascadia/TerminalConnection/TerminalConnection.vcxproj b/src/cascadia/TerminalConnection/TerminalConnection.vcxproj
+--- a/src/cascadia/TerminalConnection/TerminalConnection.vcxproj
++++ b/src/cascadia/TerminalConnection/TerminalConnection.vcxproj
+@@ -20,6 +20,7 @@
+     <ClInclude Include="AzureClientID.h" />
+     <ClInclude Include="BaseTerminalConnection.h" />
+     <ClInclude Include="ConnectorWire.h" />
++    <ClInclude Include="ConnectorPipeClient.h" />
+     <ClInclude Include="ConnectionInformation.h">
+       <DependentUpon>ConnectionInformation.idl</DependentUpon>
+     </ClInclude>
+@@ -40,6 +41,13 @@
+     <ClCompile Include="ConnectorWire.cpp">
+       <PrecompiledHeader>NotUsing</PrecompiledHeader>
+     </ClCompile>
++    <ClCompile Include="ConnectorPipeClient.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++      <PreprocessorDefinitions>CONNECTOR_PIPE_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
++    </ClCompile>
++    <ClCompile Include="ConnectorParentTrust.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++    </ClCompile>
+     <ClCompile Include="init.cpp" />
+     <ClCompile Include="ConnectionInformation.cpp">
+       <DependentUpon>ConnectionInformation.idl</DependentUpon>
+@@ -98,7 +106,7 @@
+       <AdditionalIncludeDirectories>$(IntDir)..\OpenConsoleProxy;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+     </ClCompile>
+     <Link>
+-      <AdditionalDependencies>$(OpenConsoleCommonOutDir)\conptylib.lib;%(AdditionalDependencies)</AdditionalDependencies>
++      <AdditionalDependencies>wintrust.lib;crypt32.lib;$(OpenConsoleCommonOutDir)\conptylib.lib;%(AdditionalDependencies)</AdditionalDependencies>
+     </Link>
+   </ItemDefinitionGroup>
+   <Import Project="$(SolutionDir)build\rules\CollectWildcardResources.targets" />
+diff --git a/src/cascadia/WindowsTerminal/WindowEmperor.cpp b/src/cascadia/WindowsTerminal/WindowEmperor.cpp
+index be3e6ba..0d9bcf5 100644
+--- a/src/cascadia/WindowsTerminal/WindowEmperor.cpp
++++ b/src/cascadia/WindowsTerminal/WindowEmperor.cpp
+@@ -145,7 +145,7 @@ static Handoff deserializeHandoffPayload(const uint8_t* beg, const uint8_t* end)
+ 
+ // Either acquires unique ownership over the given `className` mutex,
+ // or attempts to pass the commandline to the existing instance.
+-static wil::unique_mutex acquireMutexOrAttemptHandoff(const wchar_t* className, int nCmdShow)
++[[maybe_unused]] static wil::unique_mutex acquireMutexOrAttemptHandoff(const wchar_t* className, int nCmdShow)
+ {
+     // If the process that owns the mutex has not finished creating the window yet,
+     // FindWindowW will return nullptr. We'll retry a few times just in case.
+@@ -351,16 +351,7 @@ void WindowEmperor::HandleCommandlineArgs(int nCmdShow)
+ #endif
+     }
+ 
+-    // Windows Terminal is a single-instance application. Either acquire ownership
+-    // over the mutex, or hand off the command line to the existing instance.
+-    const auto mutex = acquireMutexOrAttemptHandoff(windowClassName.c_str(), nCmdShow);
+-    if (!mutex)
+-    {
+-        // The command line has been handed off. We can now exit.
+-        // We do it with TerminateProcess() primarily to avoid WinUI shutdown issues.
+-        TerminateProcess(GetCurrentProcess(), gsl::narrow_cast<UINT>(0));
+-        __assume(false);
+-    }
++    // Connector companions never hand a context's command line to another process.
+ 
+     // !! LOAD BEARING !!
+     // This prevents loader lock contention with some versions of the nvidia
+@@ -452,7 +443,7 @@ void WindowEmperor::HandleCommandlineArgs(int nCmdShow)
+                 .SummonBehavior = nullptr,
+             });
+         });
+-        TerminalConnection::ConptyConnection::StartInboundListener();
++        // Connector owns its transport; no stock inbound ConPTY listener.
+     }
+ 
+     // Main message loop. It pumps all windows.
+@@ -1011,14 +1002,9 @@ LRESULT WindowEmperor::_messageHandler(HWND window, UINT const message, WPARAM c
+                 }
+             }
+             return 0;
+-        case WM_COPYDATA:
+-            if (const auto cds = reinterpret_cast<COPYDATASTRUCT*>(lParam); cds->dwData == TERMINAL_HANDOFF_MAGIC)
+-            {
+-                const auto handoff = deserializeHandoffPayload(static_cast<const uint8_t*>(cds->lpData), static_cast<const uint8_t*>(cds->lpData) + cds->cbData);
+-                const auto argv = commandlineToArgArray(handoff.args.c_str());
+-                _dispatchCommandlineCommon(argv, handoff.cwd, handoff.env, handoff.show);
+-            }
+-            return 0;
++        case WM_COPYDATA:
++            // Never accept a second process's stock command line.
++            return 0;
+         case WM_HOTKEY:
+             _hotkeyPressed(static_cast<long>(wParam));
+             return 0;
+diff --git a/src/cascadia/WindowsTerminal/WindowsTerminal.vcxproj b/src/cascadia/WindowsTerminal/WindowsTerminal.vcxproj
+index 5135d64..803e227 100644
+--- a/src/cascadia/WindowsTerminal/WindowsTerminal.vcxproj
++++ b/src/cascadia/WindowsTerminal/WindowsTerminal.vcxproj
+@@ -39,7 +39,7 @@
+       <AdditionalIncludeDirectories>$(OpenConsoleDir)\src\inc;$(OpenConsoleDir)\dep;$(OpenConsoleDir)\dep\Console;$(OpenConsoleDir)\dep\Win32K;$(OpenConsoleDir)\dep\gsl\include;%(AdditionalIncludeDirectories);</AdditionalIncludeDirectories>
+     </ClCompile>
+     <Link>
+-      <AdditionalDependencies>gdi32.lib;dwmapi.lib;Shcore.lib;UxTheme.lib;%(AdditionalDependencies)</AdditionalDependencies>
++      <AdditionalDependencies>$(OpenConsoleCommonOutDir)\TerminalConnection\TerminalConnection.lib;gdi32.lib;dwmapi.lib;Shcore.lib;UxTheme.lib;%(AdditionalDependencies)</AdditionalDependencies>
+     </Link>
+   </ItemDefinitionGroup>
+   <PropertyGroup>
+@@ -55,13 +55,17 @@
+     <ClInclude Include="IslandWindow.h" />
+     <ClInclude Include="NonClientIslandWindow.h" />
+     <ClInclude Include="VirtualDesktopUtils.h" />
+-    <ClInclude Include="WindowEmperor.h" />
++    <ClInclude Include="WindowEmperor.h" />
++    <ClInclude Include="ConnectorBootstrap.h" />
+   </ItemGroup>
+   <ItemGroup>
+     <ClCompile Include="pch.cpp">
+       <PrecompiledHeader>Create</PrecompiledHeader>
+     </ClCompile>
+-    <ClCompile Include="main.cpp" />
++    <ClCompile Include="main.cpp" />
++    <ClCompile Include="ConnectorBootstrap.cpp">
++      <PrecompiledHeader>NotUsing</PrecompiledHeader>
++    </ClCompile>
+     <ClCompile Include="AppHost.cpp" />
+     <ClCompile Include="IslandWindow.cpp" />
+     <ClCompile Include="NonClientIslandWindow.cpp" />
+@@ -70,7 +74,8 @@
+     <ClCompile Include="icon.cpp" />
+   </ItemGroup>
+   <ItemGroup>
+-    <ResourceCompile Include="WindowsTerminal.rc" />
++    <ResourceCompile Include="WindowsTerminal.rc" />
++    <ResourceCompile Include="ConnectorVersion.rc" />
+   </ItemGroup>
+   <ItemGroup>
+     <Manifest Include="WindowsTerminal.manifest" />
+diff --git a/src/cascadia/WindowsTerminal/main.cpp b/src/cascadia/WindowsTerminal/main.cpp
+index 9f4c5f2..e56d27b 100644
+--- a/src/cascadia/WindowsTerminal/main.cpp
++++ b/src/cascadia/WindowsTerminal/main.cpp
+@@ -2,7 +2,8 @@
+ // Licensed under the MIT license.
+ 
+ #include "pch.h"
+-#include "WindowEmperor.h"
++#include "WindowEmperor.h"
++#include "ConnectorBootstrap.h"
+ #include "resource.h"
+ #include "../types/inc/User32Utils.hpp"
+ #include <WilErrorReporting.h>
+@@ -83,7 +84,14 @@ static void EnsureNativeArchitecture()
+     }
+ }
+ 
+-int __stdcall wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int nCmdShow)
++int __stdcall wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
++{
++    return static_cast<int>(Connector::Bootstrap::AuthenticateUnintegratedHost());
++}
++
++// Inert upstream reference until Task5 supplies the authenticated Connector UI
++// and removes every stock activation/profile path. There is no enabling switch.
++[[maybe_unused]] static int StockTerminalEntryNotEnabled(int nCmdShow)
+ {
+     TraceLoggingRegister(g_hWindowsTerminalProvider);
+     ::Microsoft::Console::ErrorReporting::EnableFallbackFailureReporting(g_hWindowsTerminalProvider);

@@ -1,0 +1,303 @@
+{
+  "schemaVersion": 1,
+  "scope": "TerminalApp.LocalTests.dll",
+  "upstreamCommit": "5a830b2bf7c053d5c7ac22208fe5a346cb5dd3dc",
+  "review": "docs/reviews/2026-09-30-native-suite-applicability.md",
+  "baselineLog": "artifacts/ui807-full/native-ui.log",
+  "baselineLogSha256": "D93CB81B5E22C28C2056C7A1C5F2521821529AFE1A5A88F3F92D2E7D43369339",
+  "baselineTotal": 123,
+  "baselinePassed": 96,
+  "baselineFailed": 27,
+  "runPolicy": "Retain a complete unfiltered run; verify exact inventory including data rows; report exclusions explicitly; fail on new methods or failures.",
+  "runtimeEvidence": "artifacts/ui807-full/runtime-binaries.json",
+  "host": "Canonical XAML TestHost with desktop/full-trust runtime behavior",
+  "applicableMethods": [
+    "TerminalAppLocalTests::CommandlineTest::ParseSimpleCommandline",
+    "TerminalAppLocalTests::CommandlineTest::ParseTrickyCommandlines",
+    "TerminalAppLocalTests::CommandlineTest::TestEscapeDelimiters",
+    "TerminalAppLocalTests::CommandlineTest::ParseSimpleHelp#metadataSet0",
+    "TerminalAppLocalTests::CommandlineTest::ParseSimpleHelp#metadataSet1",
+    "TerminalAppLocalTests::CommandlineTest::ParseSimpleHelp#metadataSet2",
+    "TerminalAppLocalTests::CommandlineTest::ParseSimpleHelp#metadataSet3",
+    "TerminalAppLocalTests::CommandlineTest::ParseBadOptions#metadataSet0",
+    "TerminalAppLocalTests::CommandlineTest::ParseBadOptions#metadataSet1",
+    "TerminalAppLocalTests::CommandlineTest::ParseBadOptions#metadataSet2",
+    "TerminalAppLocalTests::CommandlineTest::ParseSubcommandHelp#metadataSet0",
+    "TerminalAppLocalTests::CommandlineTest::ParseSubcommandHelp#metadataSet1",
+    "TerminalAppLocalTests::CommandlineTest::ParseSubcommandHelp#metadataSet2",
+    "TerminalAppLocalTests::CommandlineTest::ParseSubcommandHelp#metadataSet3",
+    "TerminalAppLocalTests::CommandlineTest::ParseBasicCommandlineIntoArgs",
+    "TerminalAppLocalTests::CommandlineTest::ParseNewTabCommand#metadataSet0",
+    "TerminalAppLocalTests::CommandlineTest::ParseNewTabCommand#metadataSet1",
+    "TerminalAppLocalTests::CommandlineTest::ParseSplitPaneIntoArgs#metadataSet0",
+    "TerminalAppLocalTests::CommandlineTest::ParseSplitPaneIntoArgs#metadataSet1",
+    "TerminalAppLocalTests::CommandlineTest::ParseComboCommandlineIntoArgs#metadataSet0",
+    "TerminalAppLocalTests::CommandlineTest::ParseComboCommandlineIntoArgs#metadataSet1",
+    "TerminalAppLocalTests::CommandlineTest::ParseComboCommandlineIntoArgs#metadataSet2",
+    "TerminalAppLocalTests::CommandlineTest::ParseComboCommandlineIntoArgs#metadataSet3",
+    "TerminalAppLocalTests::CommandlineTest::ParseFocusTabArgs#metadataSet0",
+    "TerminalAppLocalTests::CommandlineTest::ParseFocusTabArgs#metadataSet1",
+    "TerminalAppLocalTests::CommandlineTest::ParseMoveFocusArgs#metadataSet0",
+    "TerminalAppLocalTests::CommandlineTest::ParseMoveFocusArgs#metadataSet1",
+    "TerminalAppLocalTests::CommandlineTest::ParseSwapPaneArgs",
+    "TerminalAppLocalTests::CommandlineTest::ParseArgumentsWithParsingTerminators",
+    "TerminalAppLocalTests::CommandlineTest::ParseFocusPaneArgs#metadataSet0",
+    "TerminalAppLocalTests::CommandlineTest::ParseFocusPaneArgs#metadataSet1",
+    "TerminalAppLocalTests::CommandlineTest::ParseNoCommandIsNewTab",
+    "TerminalAppLocalTests::CommandlineTest::ValidateFirstCommandIsNewTab",
+    "TerminalAppLocalTests::CommandlineTest::CheckTypos",
+    "TerminalAppLocalTests::CommandlineTest::TestInvalidExecuteCommandlineAction",
+    "TerminalAppLocalTests::CommandlineTest::TestLaunchMode",
+    "TerminalAppLocalTests::CommandlineTest::TestLaunchModeWithNoCommand",
+    "TerminalAppLocalTests::CommandlineTest::TestMultipleSplitPaneSizes#metadataSet0",
+    "TerminalAppLocalTests::CommandlineTest::TestMultipleSplitPaneSizes#metadataSet1",
+    "TerminalAppLocalTests::TabTests::EnsureTestsActivate",
+    "TerminalAppLocalTests::TabTests::TryCreateSettingsType",
+    "TerminalAppLocalTests::TabTests::TryCreateConnectionType",
+    "TerminalAppLocalTests::TabTests::TryCreateXamlObjects",
+    "TerminalAppLocalTests::TabTests::CreateSimpleTerminalXamlType",
+    "TerminalAppLocalTests::TabTests::CreateTerminalMuxXamlType",
+    "TerminalAppLocalTests::TabTests::CreateTerminalPage",
+    "TerminalAppLocalTests::ConnectorTransferTests::ManualLastTabCloseRequestsWindowClose",
+    "TerminalAppLocalTests::ConnectorTransferTests::ManualLastTabClosePreservesOtherPeerConnection",
+    "TerminalAppLocalTests::ConnectorTransferTests::EmptyPeerInitializesWithoutOpeningConnection",
+    "TerminalAppLocalTests::ConnectorTransferTests::DetachAttachAndBackRetainsContentAndConnection",
+    "TerminalAppLocalTests::ConnectorTransferTests::AcknowledgedTransferRetainsSourceUntilCommit",
+    "TerminalAppLocalTests::ConnectorTransferTests::CancelBeforeAdoptionPreservesOriginalView",
+    "TerminalAppLocalTests::ConnectorTransferTests::CancelAfterAdoptionRestoresSameContent",
+    "TerminalAppLocalTests::ConnectorTransferTests::DuplicateAdoptionCannotAttachTwice",
+    "TerminalAppLocalTests::ConnectorTransferTests::ReentrantRollbackDuringInsertionRestoresSource",
+    "TerminalAppLocalTests::ConnectorTransferTests::TargetCloseDuringInsertionRestoresSource",
+    "TerminalAppLocalTests::ConnectorTransferTests::SourceCloseDuringInsertionClosesOnlyMovedContent",
+    "TerminalAppLocalTests::ConnectorTransferTests::ContextRevocationDuringInsertionRejectsLateAcknowledgment",
+    "TerminalAppLocalTests::ConnectorTransferTests::TransportInvalidationRestoresRetainedViewWithoutRestart",
+    "TerminalAppLocalTests::ConnectorTransferTests::CancelDuringCoreAttachmentRestoresSource",
+    "TerminalAppLocalTests::ConnectorTransferTests::TargetWindowCloseDuringInsertionRestoresSource",
+    "TerminalAppLocalTests::ConnectorTransferTests::SourceWindowCloseDuringInsertionRevokesContent",
+    "TerminalAppLocalTests::ConnectorTransferTests::ManualPendingSourceLastTabCloseRevokesContent",
+    "TerminalAppLocalTests::ConnectorTransferTests::ManualPendingTargetLastTabCloseRestoresSource",
+    "TerminalAppLocalTests::ConnectorTransferTests::HiddenTabRollbackPreservesIndexSelectionAndOtherChannel",
+    "TerminalAppLocalTests::ConnectorTransferTests::RemainingSettingsTabKeepsWindowUntilItsManualClose",
+    "TerminalAppLocalTests::ConnectorTransferTests::ContextRevocationDuringRollbackAttachmentClosesContent",
+    "TerminalAppLocalTests::ConnectorTransferTests::ContextRevocationDuringRollbackInsertionClosesContent",
+    "TerminalAppLocalTests::ConnectorTransferTests::CommittedMoveSurvivesSourceRemovalCallbackException",
+    "TerminalAppLocalTests::ConnectorTransferTests::CommittedMoveSurvivesSourceCloseCallbackException",
+    "TerminalAppLocalTests::ConnectorTransferTests::UntrustedContentCannotEnterProductionTransferRoute",
+    "TerminalAppLocalTests::ConnectorTransferTests::PendingMoveRejectsSecondDragBeforeDetachedProperties",
+    "TerminalAppLocalTests::ConnectorTransferTests::CapacityPrimaryOnlyAcrossPeers",
+    "TerminalAppLocalTests::ConnectorTransferTests::CapacityDeniedCommonCreation",
+    "TerminalAppLocalTests::ConnectorTransferTests::CapacityDeniedDuplicateNoRename",
+    "TerminalAppLocalTests::ConnectorTransferTests::CapacityRefusalNeverRemovesOnlyView",
+    "TerminalAppLocalTests::ConnectorTransferTests::CapacityReservedFailedNeverRetainsView",
+    "TerminalAppLocalTests::ConnectorTransferTests::CapacityFocusedRefusalUsesMru",
+    "TerminalAppLocalTests::ConnectorTransferTests::CapacityBackgroundRefusalPreservesFocus",
+    "TerminalAppLocalTests::ConnectorTransferTests::CapacityFailedInsertionClosesNewContent",
+    "TerminalAppLocalTests::ConnectorTransferTests::CapacityPartialInsertionClosesNewContent",
+    "TerminalAppLocalTests::ConnectorTransferTests::SavedCommandPastePreservesExactTextWithoutEnter",
+    "TerminalAppLocalTests::ConnectorTransferTests::SavedCommandPasteResolvesSelectedTabEachTime",
+    "TerminalAppLocalTests::ConnectorTransferTests::SavedCommandPasteRejectsDisconnectedTerminal",
+    "TerminalAppLocalTests::ConnectorTransferTests::SavedCommandPasteRejectsReadOnlyTerminal",
+    "TerminalAppLocalTests::ConnectorTransferTests::SavedCommandPasteRejectsEmptyAndControlCharacters",
+    "TerminalAppLocalTests::ConnectorTransferTests::SavedCommandPasteRejectsSettingsTab",
+    "TerminalAppLocalTests::ConnectorTransferTests::SavedCommandsSidebarRendersAndUsesNativeButtons",
+    "TerminalAppLocalTests::ConnectorTransferTests::SavedCommandsSidebarRetainsSelectionAcrossVisibilityChanges",
+    "TerminalAppLocalTests::ConnectorTransferTests::SavedCommandsSidebarReloadsEditedSelectionWhileHidden",
+    "TerminalAppLocalTests::ConnectorTransferTests::SavedCommandsSidebarReloadsDeletedSelectionWhileHidden",
+    "TerminalAppLocalTests::ConnectorTransferTests::SavedCommandsSidebarHasOpaqueAdjacentBoundary",
+    "TerminalAppLocalTests::FilteredCommandTests::VerifyHighlighting",
+    "TerminalAppLocalTests::FilteredCommandTests::VerifyWeight",
+    "TerminalAppLocalTests::FilteredCommandTests::VerifyCompare",
+    "TerminalAppLocalTests::FilteredCommandTests::VerifyCompareIgnoreCase"
+  ],
+  "excludedMethods": [
+    {
+      "name": "TerminalAppLocalTests::CommandlineTest::TestSimpleExecuteCommandlineAction",
+      "source": "src/cascadia/LocalTests_TerminalApp/CommandlineTest.cpp",
+      "sourceLine": 1602,
+      "reason": "C: expects one executable action from the disabled conversion entry point.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::CommandlineTest::TestMultipleCommandExecuteCommandlineAction",
+      "source": "src/cascadia/LocalTests_TerminalApp/CommandlineTest.cpp",
+      "sourceLine": 1622,
+      "reason": "C: expects new-tab and split-pane actions from the disabled conversion entry point.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::SettingsTests::TestIterateCommands",
+      "source": "src/cascadia/LocalTests_TerminalApp/SettingsTests.cpp",
+      "sourceLine": 123,
+      "reason": "P/A: iteration fixture first requires three arbitrary profiles.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::SettingsTests::TestIterateOnGeneratedNamedCommands",
+      "source": "src/cascadia/LocalTests_TerminalApp/SettingsTests.cpp",
+      "sourceLine": 255,
+      "reason": "P/A: generated-name fixture first requires three arbitrary profiles.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::SettingsTests::TestIterateOnBadJson",
+      "source": "src/cascadia/LocalTests_TerminalApp/SettingsTests.cpp",
+      "sourceLine": 388,
+      "reason": "P/A: malformed-iteration fixture first requires three arbitrary profiles.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::SettingsTests::TestNestedCommands",
+      "source": "src/cascadia/LocalTests_TerminalApp/SettingsTests.cpp",
+      "sourceLine": 523,
+      "reason": "P/A: nested-command fixture first requires three arbitrary profiles.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::SettingsTests::TestNestedInNestedCommand",
+      "source": "src/cascadia/LocalTests_TerminalApp/SettingsTests.cpp",
+      "sourceLine": 612,
+      "reason": "P/A: nested-menu fixture first requires three arbitrary profiles.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::SettingsTests::TestNestedInIterableCommand",
+      "source": "src/cascadia/LocalTests_TerminalApp/SettingsTests.cpp",
+      "sourceLine": 740,
+      "reason": "P/A: nested iterable fixture first requires three arbitrary profiles.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::SettingsTests::TestIterableInNestedCommand",
+      "source": "src/cascadia/LocalTests_TerminalApp/SettingsTests.cpp",
+      "sourceLine": 892,
+      "reason": "P/A: iterable submenu fixture first requires three arbitrary profiles.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::SettingsTests::TestMixedNestedAndIterableCommand",
+      "source": "src/cascadia/LocalTests_TerminalApp/SettingsTests.cpp",
+      "sourceLine": 982,
+      "reason": "P/A: mixed-command fixture first requires three arbitrary profiles.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::SettingsTests::TestIterableColorSchemeCommands",
+      "source": "src/cascadia/LocalTests_TerminalApp/SettingsTests.cpp",
+      "sourceLine": 1147,
+      "reason": "P/A: color-scheme iteration fixture first requires three arbitrary profiles.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::SettingsTests::TestElevateArg",
+      "source": "src/cascadia/LocalTests_TerminalApp/SettingsTests.cpp",
+      "sourceLine": 1351,
+      "reason": "P/T: launch-argument fixture first requires three arbitrary profiles; elevation is also denied.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::TabTests::TryInitializePage",
+      "source": "src/cascadia/LocalTests_TerminalApp/TabTests.cpp",
+      "sourceLine": 317,
+      "reason": "U: implicit startup-tab fixture lacks a Connector client and fails selecting tab zero.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::TabTests::TryDuplicateBadTab",
+      "source": "src/cascadia/LocalTests_TerminalApp/TabTests.cpp",
+      "sourceLine": 360,
+      "reason": "U: legacy bad-profile duplication body is never reached because setup requires an implicit startup tab.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::TabTests::TryDuplicateBadPane",
+      "source": "src/cascadia/LocalTests_TerminalApp/TabTests.cpp",
+      "sourceLine": 447,
+      "reason": "U/A: legacy pane duplication body is never reached because setup requires an implicit startup tab.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::TabTests::TryZoomPane",
+      "source": "src/cascadia/LocalTests_TerminalApp/TabTests.cpp",
+      "sourceLine": 696,
+      "reason": "U/A: pane zoom body is never reached because setup requires an implicit startup tab.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::TabTests::MoveFocusFromZoomedPane",
+      "source": "src/cascadia/LocalTests_TerminalApp/TabTests.cpp",
+      "sourceLine": 737,
+      "reason": "U/A: pane focus body is never reached because setup requires an implicit startup tab.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::TabTests::CloseZoomedPane",
+      "source": "src/cascadia/LocalTests_TerminalApp/TabTests.cpp",
+      "sourceLine": 782,
+      "reason": "U/A: pane close body is never reached because setup requires an implicit startup tab.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::TabTests::SwapPanes",
+      "source": "src/cascadia/LocalTests_TerminalApp/TabTests.cpp",
+      "sourceLine": 837,
+      "reason": "U/A: pane swap body is never reached because setup requires an implicit startup tab.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::TabTests::NextMRUTab",
+      "source": "src/cascadia/LocalTests_TerminalApp/TabTests.cpp",
+      "sourceLine": 1043,
+      "reason": "U: MRU assertions are never reached because setup requires an implicit startup tab.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::TabTests::VerifyCommandPaletteTabSwitcherOrder",
+      "source": "src/cascadia/LocalTests_TerminalApp/TabTests.cpp",
+      "sourceLine": 1159,
+      "reason": "U: tab-order assertions are never reached because setup requires an implicit startup tab.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::TabTests::TestWindowRenameSuccessful",
+      "source": "src/cascadia/LocalTests_TerminalApp/TabTests.cpp",
+      "sourceLine": 1252,
+      "reason": "U: window-rename assertions are never reached because setup requires an implicit startup tab.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::TabTests::TestWindowRenameFailure",
+      "source": "src/cascadia/LocalTests_TerminalApp/TabTests.cpp",
+      "sourceLine": 1284,
+      "reason": "U: window-rename assertions are never reached because setup requires an implicit startup tab.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::TabTests::TestPreviewCommitScheme",
+      "source": "src/cascadia/LocalTests_TerminalApp/TabTests.cpp",
+      "sourceLine": 1309,
+      "reason": "U: scheme-preview commit assertions are never reached because setup requires an implicit startup tab.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::TabTests::TestPreviewDismissScheme",
+      "source": "src/cascadia/LocalTests_TerminalApp/TabTests.cpp",
+      "sourceLine": 1377,
+      "reason": "U: scheme-preview dismissal assertions are never reached because setup requires an implicit startup tab.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::TabTests::TestPreviewSchemeWhilePreviewing",
+      "source": "src/cascadia/LocalTests_TerminalApp/TabTests.cpp",
+      "sourceLine": 1431,
+      "reason": "U: scheme-preview replacement assertions are never reached because setup requires an implicit startup tab.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    },
+    {
+      "name": "TerminalAppLocalTests::TabTests::TestClampSwitchToTab",
+      "source": "src/cascadia/LocalTests_TerminalApp/TabTests.cpp",
+      "sourceLine": 1506,
+      "reason": "U: tab-index clamp assertions are never reached because setup requires an implicit startup tab.",
+      "classification": "upstream-fixture-incompatible-with-connector-policy"
+    }
+  ]
+}

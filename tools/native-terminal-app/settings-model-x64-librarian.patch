@@ -1,0 +1,16 @@
+diff --git a/src/cascadia/TerminalSettingsModel/Microsoft.Terminal.Settings.ModelLib.vcxproj b/src/cascadia/TerminalSettingsModel/Microsoft.Terminal.Settings.ModelLib.vcxproj
+--- a/src/cascadia/TerminalSettingsModel/Microsoft.Terminal.Settings.ModelLib.vcxproj
++++ b/src/cascadia/TerminalSettingsModel/Microsoft.Terminal.Settings.ModelLib.vcxproj
+@@ -326,6 +326,12 @@
+   <Import Project="$(OpenConsoleDir)src\cppwinrt.build.post.props" />
+   <Import Project="$(OpenConsoleDir)src\common.nugetversions.targets" />
+ 
++  <!-- Resource-first LTCG archives must not let LIB infer x86 in this x64 build. -->
++  <ItemDefinitionGroup Condition="'$(Platform)'=='x64' and '$(Configuration)'=='Release'">
++    <Lib>
++      <TargetMachine>MachineX64</TargetMachine>
++    </Lib>
++  </ItemDefinitionGroup>
+   <!-- PowerShell version check, outputs error if the wrong version is installed. -->
+   <Import Project="$(SolutionDir)build\rules\CollectWildcardResources.targets" />
+   <Target Name="BeforeResourceCompile" Inputs="defaults.json;userDefaults.json;enableColorSelection.json" Outputs="Generated Files\defaults.json;Generated Files\userDefaults.json;Generated Files\enableColorSelection.json">

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/microsoft/terminal.git",
+  "commit": "5a830b2bf7c053d5c7ac22208fe5a346cb5dd3dc",
+  "tag": "v1.24.11911.0",
+  "tagObject": "71e0178a4673a49f75f68689a30c5f6f43f57661",
+  "fileCount": 3615,
+  "treeSha256": "F5E4FE8959CF6CB1FF831BB78DA0E81C6CD42727ABE9A2A74F6C05262D61A8D7",
+  "exclusions": [
+    { "path": "dep/WinAppDriver/Microsoft.Win32.Primitives.dll", "length": 20208, "sha256": "D69AD2743B9A731C54DD94D1C52B4A8902A9E7D9C64C2A2C07DEC19A96C04C27", "reason": "Upstream WinAppDriver test tool; not needed for the native app or legacy control build." },
+    { "path": "dep/WinAppDriver/Microsoft.Win32.Registry.dll", "length": 30592, "sha256": "ADDDC0BEE89ACA1D6C0936EFC0C49E26C160AA3288EA56C05EE1652AD2E63B0F", "reason": "Upstream WinAppDriver test tool; not needed for the native app or legacy control build." },
+    { "path": "dep/WinAppDriver/MitaBroker.dll", "length": 41904, "sha256": "D660B99CE6F6D98DA559E0817B4B0A91B85D7E77FD9A8B8FA7C9472759CC34E9", "reason": "Upstream WinAppDriver test tool; not needed for the native app or legacy control build." },
+    { "path": "dep/WinAppDriver/MitaLite.Foundation.dll", "length": 296368, "sha256": "514D7F42CE3178D77614492FAA095220C4817D90265088133CAEA7214607A957", "reason": "Upstream WinAppDriver test tool; not needed for the native app or legacy control build." },
+    { "path": "dep/WinAppDriver/MitaLite.Localization.dll", "length": 22960, "sha256": "E16D2526338581C01088FD2F5D7965A6FF1CEE20624FB6A9A86C47019A1B3272", "reason": "Upstream WinAppDriver test tool; not needed for the native app or legacy control build." },
+    { "path": "dep/WinAppDriver/MitaLite.UIAutomationAdapter.dll", "length": 125872, "sha256": "17D2B8B7BFCF8AACABB05A451861AFAA90A9DCFB2264118AF148A4AE8945A171", "reason": "Upstream WinAppDriver test tool; not needed for the native app or legacy control build." },
+    { "path": "dep/WinAppDriver/MitaLite.UIAutomationClient.dll", "length": 102832, "sha256": "1450E230D10CCEF1DABB6EAF3CE0CA3F01847DE175DC236C3EA16577B011EB7E", "reason": "Upstream WinAppDriver test tool; not needed for the native app or legacy control build." },
+    { "path": "dep/WinAppDriver/Newtonsoft.Json.dll", "length": 526336, "sha256": "575E30F98E4EA42C9E516EDC8BBB29AD8B50B173A3E6B36B5BA39E133CCE9406", "reason": "Upstream WinAppDriver test tool; not needed for the native app or legacy control build." },
+    { "path": "dep/WinAppDriver/System.Diagnostics.Process.dll", "length": 37256, "sha256": "2ED932C150E08A19DA0EAD8F74D60DDAC21C57B4E7450E1407BDEC07F796B44B", "reason": "Upstream WinAppDriver test tool; not needed for the native app or legacy control build." },
+    { "path": "dep/WinAppDriver/System.Threading.Thread.dll", "length": 22240, "sha256": "6BF59E965B947BDDE9792A10E5CE7472C174BA2A9A1B3B003E9D7D3D250F1CBB", "reason": "Upstream WinAppDriver test tool; not needed for the native app or legacy control build." },
+    { "path": "dep/WinAppDriver/WinAppDriver.exe", "length": 133040, "sha256": "EDF9A732C69DD3953A67BC1D7FFE59750416957DFD27FD361AD22CF53CBA9A51", "reason": "Upstream WinAppDriver test tool; not needed for the native app or legacy control build." },
+    { "path": "dep/WinAppDriver/WinAppDriverCore.dll", "length": 632752, "sha256": "D49E88FA58707408493611A974F392FA2BDAF27818D72934AEE8DC2D2D2FEBAE", "reason": "Upstream WinAppDriver test tool; not needed for the native app or legacy control build." },
+    { "path": "dep/WinAppDriver/cpprest140_2_8.dll", "length": 4696464, "sha256": "6E7BC1C6340A5B224D1B3E68D0CA132A13A01959571DE661710701266DB57595", "reason": "Upstream WinAppDriver test tool; not needed for the native app or legacy control build." },
+    { "path": "dep/nuget/nuget.exe", "length": 4596440, "sha256": "4C1DE9B026E0C4AB087302FF75240885742C0FAA62BD2554F913BBE1F6CB63A0", "reason": "Replaced at build time by the separately acquired, SHA256/signature-locked external NuGet 7.0.1 tool beside SourceRoot." }
+  ]
+}

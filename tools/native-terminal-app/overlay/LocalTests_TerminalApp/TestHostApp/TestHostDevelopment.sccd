@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CustomCapabilityDescriptor xmlns="http://schemas.microsoft.com/appx/2016/sccd" xmlns:s="http://schemas.microsoft.com/appx/2016/sccd">
+  <CustomCapabilities>
+    <CustomCapability Name="Microsoft.coreAppActivation_8wekyb3d8bbwe" />
+  </CustomCapabilities>
+  <AuthorizedEntities>
+    <AuthorizedEntity AppPackageFamilyName="WindowsTerminal.TestHost_aq7gd5554gxm8" CertificateSignatureHash="0000000000000000000000000000000000000000000000000000000000000000" />
+  </AuthorizedEntities>
+  <Catalog>FFFF</Catalog>
+  <DeveloperModeOnly Value="true" />
+</CustomCapabilityDescriptor>

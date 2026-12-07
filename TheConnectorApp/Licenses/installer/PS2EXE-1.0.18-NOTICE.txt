@@ -1,0 +1,81 @@
+PS2EXE 1.0.18 - INSTALLER WRAPPER ATTRIBUTION AND DECLARED LICENSE
+
+Component and contribution
+--------------------------
+The Windows Installer 7.1.8 is built from The Connector's Launcher/Installer.ps1
+using the PS2EXE PowerShell module 1.0.18. PS2EXE contributes the compiled C#
+PowerShell host/Windows Forms wrapper as well as acting as the build tool; it is
+not an installed sidecar dependency. The compiler embeds the input script and
+compiles its own programFrame wrapper with CompileAssemblyFromSource.
+
+Upstream attribution: Ingo Karstein and Markus Scholtes.
+Installed module author: Markus Scholtes.
+Installed module copyright: (c) Markus Scholtes 2026
+Compiler implementation banner: PS2EXE-GUI 0.5.0.34, 2026-06-06.
+Project: https://github.com/MScholtes/PS2EXE
+
+Exact installed build inputs (module 1.0.18; SHA-256)
+---------------------------------------------------
+ps2exe.ps1, 99051 bytes:
+94613E703FA2EC67A01255E5917A056A9406FD31C557685B7AE76417F706A09A
+ps2exe.psm1, 663 bytes (loader which dot-sources ps2exe.ps1):
+E27DA8205A1281E0089DBB06036EEAA9568D22C4A26EDC0CFF66234EFE9A735B
+ps2exe.psd1, 6692 bytes (module manifest):
+385D548833BAB9599AD8F6B936F695A2F107FE172A4F9B411819223563573BA3
+
+Declared license and captured provenance
+----------------------------------------
+The installed compiler banner says "Microsoft Public Licence" and links the
+historical Microsoft Ms-PL page. The installed module's LicenseUri instead
+points to https://github.com/MScholtes/PS2EXE/blob/master/LICENSE. That linked
+document is headed MICROSOFT LIMITED PUBLIC LICENSE version 1.1 and includes
+the Microsoft-platform limitation in clause 3(F). Both labels are recorded;
+this notice does not decide their legal precedence or substitute ordinary Ms-PL.
+
+The complete linked terms below were captured on 2026-09-08 from:
+https://raw.githubusercontent.com/MScholtes/PS2EXE/master/LICENSE
+Original Windows-1252 capture: 3231 bytes, SHA-256:
+31CBB7C4A4EC3D46302BAC50DCC509FD5FC12AEC8FC47325C2739E79C5C8D3F5
+The source URL is mutable; no version-specific upstream commit is claimed.
+For this UTF-8 notice, the original Windows-1252 text is decoded without wording
+changes. The original capture is retained separately as build evidence.
+This is attribution and declared-term delivery, not company/legal clearance.
+
+BEGIN COMPLETE UPSTREAM LICENSE
+MICROSOFT LIMITED PUBLIC LICENSE version 1.1
+
+
+This license governs use of code marked as “sample” or “example” available on this web site without a license agreement, as provided under the section above titled “NOTICE SPECIFIC TO SOFTWARE AVAILABLE ON THIS WEB SITE.” If you use such code (the “software”), you accept this license. If you do not accept the license, do not use the software.
+
+
+1. Definitions
+
+The terms “reproduce,” “reproduction,” “derivative works,” and “distribution” have the same meaning here as under U.S. copyright law. 
+
+A “contribution” is the original software, or any additions or changes to the software.
+
+A “contributor” is any person that distributes its contribution under this license.
+
+“Licensed patents” are a contributor’s patent claims that read directly on its contribution.
+
+
+2. Grant of Rights
+
+(A) Copyright Grant - Subject to the terms of this license, including the license conditions and limitations in section 3, each contributor grants you a non-exclusive, worldwide, royalty-free copyright license to reproduce its contribution, prepare derivative works of its contribution, and distribute its contribution or any derivative works that you create.
+
+(B) Patent Grant - Subject to the terms of this license, including the license conditions and limitations in section 3, each contributor grants you a non-exclusive, worldwide, royalty-free license under its licensed patents to make, have made, use, sell, offer for sale, import, and/or otherwise dispose of its contribution in the software or derivative works of the contribution in the software.
+
+
+3. Conditions and Limitations
+
+(A) No Trademark License- This license does not grant you rights to use any contributors’ name, logo, or trademarks.
+
+(B) If you bring a patent claim against any contributor over patents that you claim are infringed by the software, your patent license from such contributor to the software ends automatically.
+
+(C) If you distribute any portion of the software, you must retain all copyright, patent, trademark, and attribution notices that are present in the software.
+
+(D) If you distribute any portion of the software in source code form, you may do so only under this license by including a complete copy of this license with your distribution. If you distribute any portion of the software in compiled or object code form, you may only do so under a license that complies with this license.
+
+(E) The software is licensed “as-is.” You bear the risk of using it. The contributors give no express warranties, guarantees or conditions. You may have additional consumer rights under your local laws which this license cannot change. To the extent permitted under your local laws, the contributors exclude the implied warranties of merchantability, fitness for a particular purpose and non-infringement.
+
+(F) Platform Limitation - The licenses granted in sections 2(A) and 2(B) extend only to the software or derivative works that you create that run directly on a Microsoft Windows operating system product, Microsoft run-time technology (such as the .NET Framework or Silverlight), or Microsoft application platform (such as Microsoft Office or Microsoft Dynamics).

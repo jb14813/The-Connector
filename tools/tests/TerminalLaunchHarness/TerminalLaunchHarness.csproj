@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net9.0-windows</TargetFramework>
+    <AssemblyName>ConnectorLaunchHarness</AssemblyName><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Only the strict trust policy is replaced, in this non-shipped test executable.
+         No copy of the production launch, pipe, wire, or cleanup algorithm. -->
+    <Compile Include="../../../TheConnectorApp/NativeShell/Companion/TerminalCompanionLauncher.cs" Link="Production/TerminalCompanionLauncher.cs" />
+    <Compile Include="../../../TheConnectorApp/NativeShell/Companion/TerminalDisplayIdentity.cs" Link="Production/TerminalDisplayIdentity.cs" />
+    <Compile Include="../../../TheConnectorApp/NativeShell/Companion/ShellCompanionProcess.cs" Link="Production/ShellCompanionProcess.cs" />
+    <Compile Include="../../../TheConnectorApp/NativeShell/Companion/ShellPipe.cs" Link="Production/ShellPipe.cs" />
+    <Compile Include="../../../TheConnectorApp/NativeShell/Companion/TerminalFileGuards.cs" Link="Production/TerminalFileGuards.cs" />
+    <Compile Include="../../../TheConnectorApp/NativeShell/Companion/TerminalTrustValidation.cs" Link="Production/TerminalTrustValidation.cs" />
+    <Compile Include="../../../TheConnectorApp/NativeShell/Companion/ShellProtocol.cs" Link="Production/ShellProtocol.cs" />
+    <Compile Include="../../../TheConnectorApp/NativeShell/Companion/ShellWire.cs" Link="Production/ShellWire.cs" />
+    <Compile Include="../../../TheConnectorApp/NativeShell/Companion/ShellBroker.cs" Link="Production/ShellBroker.cs" />
+    <Compile Include="../../../TheConnectorApp/NativeShell/Companion/ShellCompanionHost.cs" Link="Production/ShellCompanionHost.cs" />
+    <Compile Include="../../../TheConnectorApp/NativeShell/Companion/ShellCreditWindow.cs" Link="Production/ShellCreditWindow.cs" />
+    <Compile Include="../../../TheConnectorApp/NativeShell/ShellSession.cs" Link="Production/ShellSession.cs" />
+    <Compile Include="../../../TheConnectorApp/NativeShell/ShellSessionOwner.cs" Link="Production/ShellSessionOwner.cs" />
+    <Compile Include="../../../TheConnectorApp/NativeShell/ShellSessionTransport.cs" Link="Production/ShellSessionTransport.cs" />
+    <Compile Include="../../../TheConnectorApp/SshTransportIdentity.cs" Link="Production/SshTransportIdentity.cs" />
+    <Compile Include="../../../TheConnectorApp.Tests/NativeShell/ControlledShellSource.cs" Link="Fixtures/ControlledShellSource.cs" />
+  </ItemGroup>
+</Project>

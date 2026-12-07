@@ -1,0 +1,7 @@
+FZCONNECTOR 6.99.7 SOURCE SNAPSHOT
+
+This monorepo includes the FZConnector source under clients/FZConnector. It is based on release tag v6.99.7 at commit f9392ca4242ca411bbfc7986cae484a0f4cc0ce3. The portfolio copy removes publisher-specific identifiers and generated build outputs; it contains source, not a signed client binary.
+
+FZConnector is distributed under GNU GPL version 3. See clients/FZConnector/COPYING. Third-party notices are retained alongside the relevant components.
+
+Public source location: https://github.com/jb14813/The-Connector/tree/main/clients/FZConnector

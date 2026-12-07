@@ -1,0 +1,111 @@
+THE CONNECTOR 7.9.0.7 - THIRD-PARTY SOFTWARE NOTICES
+
+This source bundle records third-party software for the application. License,
+notice and informational status files are listed below in the Licenses directory.
+They apply only to the identified third-party components; they do not state a
+license for The Connector's original application code.
+
+Managed application and self-contained .NET publish
+
+Component                                             Version          License / notice file
+----------------------------------------------------  ---------------  -----------------------------------------------
+.NET Runtime                                          9.0.19           managed/dotnet-runtime-LICENSE.txt
+                                                                       managed/dotnet-runtime-THIRD-PARTY-NOTICES.txt
+.NET Windows Desktop Runtime                          9.0.19           managed/dotnet-windowsdesktop-LICENSE.txt
+Microsoft .NET Library components                    9.0.19           managed/Microsoft-.NET-Library-License.txt
+BouncyCastle.Cryptography                            2.7.0            managed/BouncyCastle.Cryptography-LICENSE.txt
+FluentFTP                                             52.1.0           managed/FluentFTP-LICENSE.txt
+Microsoft.Extensions.DependencyInjection.Abstractions 8.0.2           managed/Microsoft.Extensions.DependencyInjection.Abstractions-LICENSE.txt
+                                                                       managed/Microsoft.Extensions.DependencyInjection.Abstractions-THIRD-PARTY-NOTICES.txt
+Microsoft.Extensions.Logging.Abstractions             8.0.3            managed/Microsoft.Extensions.Logging.Abstractions-LICENSE.txt
+                                                                       managed/Microsoft.Extensions.Logging.Abstractions-THIRD-PARTY-NOTICES.txt
+Microsoft.Web.WebView2                                1.0.3719.77      managed/Microsoft.Web.WebView2-LICENSE.txt
+                                                                       managed/Microsoft.Web.WebView2-NOTICE.txt
+SSH.NET                                               2026.0.0         managed/SSH.NET-LICENSE.txt
+                                                                       managed/SSH.NET-THIRD-PARTY-NOTICES.txt
+
+Installer build tool and compiled wrapper
+
+PS2EXE module 1.0.18 contributes the Installer 7.1.8 compiled PowerShell host/
+Windows Forms wrapper, not an installed sidecar. Attribution, exact compiler
+input provenance and the full module-declared MICROSOFT LIMITED PUBLIC LICENSE
+version 1.1 are in installer/PS2EXE-1.0.18-NOTICE.txt. The compiler banner instead
+says Microsoft Public Licence; the notice preserves this discrepancy without
+deciding legal precedence or claiming company/legal clearance.
+
+FZConnector sidecar and its distributed dependencies
+
+Component                                             Version          License / notice file
+----------------------------------------------------  ---------------  -----------------------------------------------
+FZConnector                                           6.99.7           fzconnector/FZConnector-GPL-3.0.txt
+                                                                       fzconnector/SOURCE-CODE.txt
+libfilezilla                                          0.55.3           fzconnector/libfilezilla-GPL-2.0.txt
+libwinpthread                                         14.0.0.r9        fzconnector/libwinpthread-LICENSE.txt
+nlohmann/json                                         3.12.0           fzconnector/nlohmann-json-MIT.txt
+pugixml                                               vendored         fzconnector/pugixml-MIT.txt
+SQLite                                                3.52.0           fzconnector/SQLite-PUBLIC-DOMAIN.txt
+wxWidgets                                             3.2.10           fzconnector/wxWidgets-licence.txt
+                                                                       fzconnector/wxWidgets-gpl.txt
+                                                                       fzconnector/wxWidgets-lgpl.txt
+                                                                       fzconnector/wxWidgets-licendoc.txt
+                                                                       fzconnector/wxWidgets-preamble.txt
+                                                                       fzconnector/wxWidgets-xserver.txt
+wxWidgets bundled Expat                              exact submodule   fzconnector/wxWidgets-bundled-expat-LICENSE.txt
+wxWidgets bundled libjpeg-turbo                      exact submodule   fzconnector/wxWidgets-bundled-libjpeg-turbo-LICENSE.txt
+wxWidgets bundled libpng                             exact submodule   fzconnector/wxWidgets-bundled-libpng-LICENSE.txt
+wxWidgets bundled libtiff                            exact submodule   fzconnector/wxWidgets-bundled-libtiff-LICENSE.txt
+wxWidgets bundled regex                              3.2.10 source    fzconnector/wxWidgets-bundled-regex-LICENSE.txt
+wxWidgets bundled zlib                               exact submodule   fzconnector/wxWidgets-bundled-zlib-LICENSE.txt
+
+TightVNC Viewer sidecar
+
+TightVNC Viewer is GlavSoft's signed 64-bit build from the official
+TightVNC 2.8.88 release, shipped unmodified as tightvnc/tvnviewer.exe.
+The Connector starts it for VNC sessions; it runs as a separate program.
+
+Component                                             Version          License / notice file
+----------------------------------------------------  ---------------  -----------------------------------------------
+TightVNC Viewer                                       2.8.88           tightvnc/TightVNC-GPL-2.0.txt
+                                                                       tightvnc/SOURCE-CODE.txt
+
+Native terminal companion and retained legacy controls
+
+The curated native terminal companion and retained legacy
+Microsoft.Terminal.Control.dll and Microsoft.Terminal.Wpf.dll are locally
+built from Microsoft Terminal 1.24.11911.0, commit
+5a830b2bf7c053d5c7ac22208fe5a346cb5dd3dc. Connector patch/build inputs are tracked
+separately under tools/native-terminal-app (companion) and tools/native-terminal
+(legacy controls). These Connector-built binaries are not official Microsoft
+release binaries. Legacy controls have not yet been removed; the final 7.9
+source ZIP and complete release inventory remain pending.
+
+Component                                             Version          License / notice file
+----------------------------------------------------  ---------------  -----------------------------------------------
+Microsoft Terminal                                   1.24.11911.0     terminal/Microsoft-Terminal-LICENSE.txt
+                                                                       terminal/Microsoft-Terminal-NOTICE.txt
+Microsoft.UI.Xaml                                    2.8.4            terminal/Microsoft-UI-Xaml-2.8.4-LICENSE.txt
+Microsoft.Internal.Windows.Terminal.ThemeHelpers     0.8.250811004    terminal/Microsoft-ThemeHelpers-0.8.250811004-STATUS.txt
+Microsoft.Windows.CppWinRT                            2.0.250303.1     terminal/Microsoft-Windows-CppWinRT-2.0.250303.1-LICENSE.txt
+Microsoft.Windows.ImplementationLibrary               1.0.240122.1     terminal/Microsoft-Windows-ImplementationLibrary-1.0.240122.1-LICENSE.txt
+                                                                       terminal/Microsoft-Windows-ImplementationLibrary-1.0.240122.1-ThirdPartyNotices.txt
+Terminal bundled fmt                                 11.1.4           terminal/fmt-11.1.4-LICENSE.txt
+Terminal bundled Microsoft GSL                       3.1.0            terminal/ms-gsl-3.1.0-LICENSE.txt
+Terminal bundled CLI11                               2.4.2            terminal/CLI11-2.4.2-LICENSE.txt
+Terminal bundled cmark                               0.30.3           terminal/cmark-0.30.3-LICENSE.txt
+Terminal bundled JsonCpp                             1.9.5            terminal/JsonCpp-1.9.5-LICENSE.txt
+
+The aggregate Terminal notice and version-specific dependency notices
+overlap intentionally. Each is preserved as supplied. CLI11's copyright
+file retains its upstream 2.2 heading; the actual pinned build input is 2.4.2.
+
+The WinUI 2.8.4 record preserves the binary package's complete license.txt;
+source-MIT terms are not substituted for these binary terms. Distribution
+review remains pending, including downstream agreement and indemnity
+conditions and the package's unresolved third-party-notice reference.
+ThemeHelpers is unmodified and owner-authorized for testing;
+its redistribution terms remain unverified. Its STATUS file is informational,
+not a license grant. Inclusion or hash verification is not legal clearance.
+
+The machine-readable manifest.json records the component, exact source,
+license designation, version, and SHA-256 digest for every file in this
+notice bundle.

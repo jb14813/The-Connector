@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "revision": 0,
+  "visible": true,
+  "width": 300,
+  "groups": [
+    {
+      "id": "connector-default-group-vnc",
+      "name": "VNC",
+      "expanded": true,
+      "commands": [
+        {
+          "id": "connector-default-command-stop-vnc",
+          "name": "Stop VNC server",
+          "text": "vncserver -kill :1"
+        }
+      ]
+    }
+  ],
+  "ungrouped": [
+    {
+      "id": "connector-default-command-disk-usage",
+      "name": "Disk usage",
+      "text": "df -h"
+    },
+    {
+      "id": "connector-default-command-uptime",
+      "name": "Uptime",
+      "text": "uptime"
+    },
+    {
+      "id": "connector-default-command-memory-usage",
+      "name": "Memory usage",
+      "text": "free -h"
+    }
+  ]
+}

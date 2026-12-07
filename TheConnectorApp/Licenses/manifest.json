@@ -1,0 +1,399 @@
+{
+  "schemaVersion": 1,
+  "releaseVersion": "8.1.3",
+  "generatedDate": "2026-10-07",
+  "files": [
+    {
+      "path": "fzconnector/FZConnector-GPL-3.0.txt",
+      "sha256": "3972DC9744F6499F0F9B2DBF76696F2AE7AD8AF9B23DDE66D6AF86C9DFB36986",
+      "component": "FZConnector",
+      "version": "6.99.7",
+      "license": "GNU GPL v3",
+      "source": "https://github.com/jb14813/The-Connector/tree/main/clients/FZConnector tag v6.99.7 commit f9392ca4242ca411bbfc7986cae484a0f4cc0ce3 COPYING"
+    },
+    {
+      "path": "fzconnector/libfilezilla-GPL-2.0.txt",
+      "sha256": "32B1062F7DA84967E7019D01AB805935CAA7AB7321A7CED0E30EBE75E5DF1670",
+      "component": "libfilezilla",
+      "version": "0.55.3",
+      "license": "GPL-2.0-or-later",
+      "source": "FZConnector v6.99.7 vendored src/libfilezilla/COPYING"
+    },
+    {
+      "path": "fzconnector/libwinpthread-LICENSE.txt",
+      "sha256": "63263614CDD29F2F93CBA85E992F041B31F9FC7B4033692F31269489A8A1B177",
+      "component": "libwinpthread",
+      "version": "14.0.0.r9.gca6f2f838-1",
+      "license": "MIT and BSD-3-Clause-Clear",
+      "source": "MSYS2 mingw-w64-x86_64-libwinpthread 14.0.0.r9.gca6f2f838-1 COPYING"
+    },
+    {
+      "path": "fzconnector/nlohmann-json-MIT.txt",
+      "sha256": "46A65CFFD1EA955132D95A8DD921640714A8D6B537D2E4E482D31145AE95B603",
+      "component": "nlohmann/json",
+      "version": "3.12.0",
+      "license": "MIT",
+      "source": "https://github.com/nlohmann/json/blob/v3.12.0/LICENSE.MIT"
+    },
+    {
+      "path": "fzconnector/pugixml-MIT.txt",
+      "sha256": "D27FD7DCBD9BFD496E661F76956C45A6986CA6134C7E7F4A2A9AC816B73986F8",
+      "component": "pugixml",
+      "version": "vendored; header 1.12, macro 1.11.0",
+      "license": "MIT",
+      "source": "FZConnector v6.99.7 vendored src/pugixml/pugiconfig.hpp license notice"
+    },
+    {
+      "path": "fzconnector/SOURCE-CODE.txt",
+      "sha256": "4ED6FF57A35B731E54B947140B1365CB454A6845AE5BD183D90AA6611C1F453E",
+      "component": "FZConnector",
+      "version": "6.99.7",
+      "license": "Corresponding-source record",
+      "source": "https://github.com/jb14813/The-Connector/tree/main/clients/FZConnector tag v6.99.7 commit f9392ca4242ca411bbfc7986cae484a0f4cc0ce3"
+    },
+    {
+      "path": "tightvnc/TightVNC-GPL-2.0.txt",
+      "sha256": "189B1AF95D661151E054CEA10C91B3D754E4DE4D3FECFB074C1FB29476F7167B",
+      "component": "TightVNC Viewer",
+      "version": "2.8.88",
+      "license": "GNU GPL v2",
+      "source": "https://www.tightvnc.com/download/2.8.88/tightvnc-2.8.88-gpl-setup-64bit.msi LICENSE.txt"
+    },
+    {
+      "path": "tightvnc/SOURCE-CODE.txt",
+      "sha256": "6BD4317C44F49B08DED1B4D69E697A578F41AE4A1B1F7EAC281573B4EE571DB5",
+      "component": "TightVNC Viewer",
+      "version": "2.8.88",
+      "license": "Corresponding-source record",
+      "source": "https://www.tightvnc.com/download/2.8.88/tightvnc-2.8.88-src-gpl.zip"
+    },
+    {
+      "path": "fzconnector/SQLite-PUBLIC-DOMAIN.txt",
+      "sha256": "0B76663A90E034F3D7F2AF5BFADA4CEDEC5EBC275361899ECCC5C18E6F01FF1F",
+      "component": "SQLite",
+      "version": "3.52.0",
+      "license": "Public domain dedication",
+      "source": "MSYS2 mingw-w64-x86_64-sqlite3 3.52.0-1 LICENSE"
+    },
+    {
+      "path": "fzconnector/wxWidgets-bundled-expat-LICENSE.txt",
+      "sha256": "8C6B5B6DE8FAE20B317F4992729ABC0E520BFBA4C7606CD1E9EEB87418EEBDEC",
+      "component": "wxWidgets bundled Expat",
+      "version": "commit 23b7f47ef6043929b648de53ac04024c4ac7afcb",
+      "license": "MIT",
+      "source": "https://github.com/wxWidgets/libexpat/tree/23b7f47ef6043929b648de53ac04024c4ac7afcb"
+    },
+    {
+      "path": "fzconnector/wxWidgets-bundled-libjpeg-turbo-LICENSE.txt",
+      "sha256": "3DC4E4A145C907A96BD6A0E40BE3F722FECF061951909143CDFF5365CBA9C78C",
+      "component": "wxWidgets bundled libjpeg-turbo",
+      "version": "commit 852493611506076fd9ad931d35bf1c3cc5b5a9c3",
+      "license": "IJG, BSD-3-Clause, and zlib-style terms",
+      "source": "https://github.com/wxWidgets/libjpeg-turbo/tree/852493611506076fd9ad931d35bf1c3cc5b5a9c3"
+    },
+    {
+      "path": "fzconnector/wxWidgets-bundled-libpng-LICENSE.txt",
+      "sha256": "BF5E22B9DCE8464064AE17A48EA1133C3369AC9E1D80EF9E320E5219AA14EA9B",
+      "component": "wxWidgets bundled libpng",
+      "version": "commit f92fe93c7c909018f570a0c2bc360bc980a2845d",
+      "license": "libpng license",
+      "source": "https://github.com/wxWidgets/libpng/tree/f92fe93c7c909018f570a0c2bc360bc980a2845d"
+    },
+    {
+      "path": "fzconnector/wxWidgets-bundled-libtiff-LICENSE.txt",
+      "sha256": "FBD6FED7938541D2C809C0826225FC85E551FDBFA8732B10F0C87E0847ACAFD7",
+      "component": "wxWidgets bundled libtiff",
+      "version": "commit af035310bddac3e2f58ae0a330bc6ef168e180f1",
+      "license": "libtiff license",
+      "source": "https://github.com/wxWidgets/libtiff/tree/af035310bddac3e2f58ae0a330bc6ef168e180f1"
+    },
+    {
+      "path": "fzconnector/wxWidgets-bundled-regex-LICENSE.txt",
+      "sha256": "78EDADB12E46D5FA60B308B0C563A31363BC7D0E0BCF5D818CE9ABDE60977140",
+      "component": "wxWidgets bundled regex",
+      "version": "wxWidgets 3.2.10 source",
+      "license": "Henry Spencer and Tcl permissive terms",
+      "source": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.10/src/regex/COPYRIGHT"
+    },
+    {
+      "path": "fzconnector/wxWidgets-bundled-zlib-LICENSE.txt",
+      "sha256": "845EFC77857D485D91FB3E0B884AAA929368C717AE8186B66FE1ED2495753243",
+      "component": "wxWidgets bundled zlib",
+      "version": "commit dd7fc8c51e7245d3a78c317babcbc00802efe5ab",
+      "license": "Zlib",
+      "source": "https://github.com/wxWidgets/zlib/tree/dd7fc8c51e7245d3a78c317babcbc00802efe5ab"
+    },
+    {
+      "path": "fzconnector/wxWidgets-gpl.txt",
+      "sha256": "8177F97513213526DF2CF6184D8FF986C675AFB514D4E68A404010521B880643",
+      "component": "wxWidgets",
+      "version": "3.2.10",
+      "license": "GNU GPL v2",
+      "source": "MSYS2 mingw-w64-x86_64-wxwidgets3.2-common 3.2.10-1 gpl.txt"
+    },
+    {
+      "path": "fzconnector/wxWidgets-lgpl.txt",
+      "sha256": "B7993225104D90DDD8024FD838FAF300BEA5E83D91203EAB98E29512ACEBD69C",
+      "component": "wxWidgets",
+      "version": "3.2.10",
+      "license": "GNU LGPL v2",
+      "source": "MSYS2 mingw-w64-x86_64-wxwidgets3.2-common 3.2.10-1 lgpl.txt"
+    },
+    {
+      "path": "fzconnector/wxWidgets-licence.txt",
+      "sha256": "E8453BE21AEA2B7CC9A39D5B0475190BBFA0A60605B4178377590B94D9C43EAE",
+      "component": "wxWidgets",
+      "version": "3.2.10",
+      "license": "wxWindows Library Licence 3.1",
+      "source": "MSYS2 mingw-w64-x86_64-wxwidgets3.2-common 3.2.10-1 licence.txt"
+    },
+    {
+      "path": "fzconnector/wxWidgets-licendoc.txt",
+      "sha256": "7C6ED4BDF7FB075505E7E246D24AA96ADB43BB37255996535F490C1711D4BA89",
+      "component": "wxWidgets",
+      "version": "3.2.10",
+      "license": "Documentation licensing notice",
+      "source": "MSYS2 mingw-w64-x86_64-wxwidgets3.2-common 3.2.10-1 licendoc.txt"
+    },
+    {
+      "path": "fzconnector/wxWidgets-preamble.txt",
+      "sha256": "6941626B9C6B0BE4346B8E284C85FDE87B207238083E8E04EC09AD9A68C37D19",
+      "component": "wxWidgets",
+      "version": "3.2.10",
+      "license": "wxWidgets licensing preamble",
+      "source": "MSYS2 mingw-w64-x86_64-wxwidgets3.2-common 3.2.10-1 preamble.txt"
+    },
+    {
+      "path": "fzconnector/wxWidgets-xserver.txt",
+      "sha256": "4CF4DAD40AAEF9FFE238ABB70A93215D5E1CCC412E300ACDE29906C21DCA1916",
+      "component": "wxWidgets",
+      "version": "3.2.10",
+      "license": "X11-style terms",
+      "source": "MSYS2 mingw-w64-x86_64-wxwidgets3.2-common 3.2.10-1 xserver.txt"
+    },
+    {
+      "path": "managed/BouncyCastle.Cryptography-LICENSE.txt",
+      "sha256": "BE0592A6C76F398356FBF252A4FB43476FB3CA3C45331428C2F4F22C499E8311",
+      "component": "BouncyCastle.Cryptography",
+      "version": "2.7.0",
+      "license": "MIT",
+      "source": "NuGet BouncyCastle.Cryptography 2.7.0 LICENSE.md"
+    },
+    {
+      "path": "managed/dotnet-runtime-LICENSE.txt",
+      "sha256": "D7A68596AB69B06F51CA278A6545148E4269A9381C26D597C13DF5D88E08CF5B",
+      "component": ".NET Runtime",
+      "version": "9.0.19",
+      "license": "MIT",
+      "source": "NuGet Microsoft.NETCore.App.Runtime.win-x64 9.0.19 LICENSE.TXT"
+    },
+    {
+      "path": "managed/dotnet-runtime-THIRD-PARTY-NOTICES.txt",
+      "sha256": "40686C6447A7D5B5D3693068E4571B5F483D7ED335AEEE773EF662440DE4C5D5",
+      "component": ".NET Runtime",
+      "version": "9.0.19",
+      "license": "Third-party notices",
+      "source": "NuGet Microsoft.NETCore.App.Runtime.win-x64 9.0.19 THIRD-PARTY-NOTICES.TXT"
+    },
+    {
+      "path": "managed/dotnet-windowsdesktop-LICENSE.txt",
+      "sha256": "A89886665765362EB77E0F8E26602C924520041D1711B2EEDC136434FE4D01AB",
+      "component": ".NET Windows Desktop Runtime",
+      "version": "9.0.19",
+      "license": "MIT",
+      "source": "NuGet Microsoft.WindowsDesktop.App.Runtime.win-x64 9.0.19 LICENSE"
+    },
+    {
+      "path": "managed/FluentFTP-LICENSE.txt",
+      "sha256": "BB961FBE36659E8A1BB5769FC8041B504E4ECEA2DE445B6D2E3875077D5A7FBC",
+      "component": "FluentFTP",
+      "version": "52.1.0",
+      "license": "MIT",
+      "source": "NuGet FluentFTP 52.1.0 LICENSE.TXT"
+    },
+    {
+      "path": "managed/Microsoft-.NET-Library-License.txt",
+      "sha256": "D75511A7EDBD40D5D7B9751A565B4431113BAB4CEBBDB083CE79225E738EAB7E",
+      "component": "Microsoft .NET Library components",
+      "version": "9.0.19",
+      "license": "Microsoft .NET Library License",
+      "source": "https://dotnet.microsoft.com/en-us/dotnet_library_license.htm"
+    },
+    {
+      "path": "managed/Microsoft.Extensions.DependencyInjection.Abstractions-LICENSE.txt",
+      "sha256": "D7A68596AB69B06F51CA278A6545148E4269A9381C26D597C13DF5D88E08CF5B",
+      "component": "Microsoft.Extensions.DependencyInjection.Abstractions",
+      "version": "8.0.2",
+      "license": "MIT",
+      "source": "NuGet Microsoft.Extensions.DependencyInjection.Abstractions 8.0.2 LICENSE.TXT"
+    },
+    {
+      "path": "managed/Microsoft.Extensions.DependencyInjection.Abstractions-THIRD-PARTY-NOTICES.txt",
+      "sha256": "B60B2912DA28EAA6518593C9E2EFB5334EE062D3C42E80D8FDFA806B3DC52977",
+      "component": "Microsoft.Extensions.DependencyInjection.Abstractions",
+      "version": "8.0.2",
+      "license": "Third-party notices",
+      "source": "NuGet Microsoft.Extensions.DependencyInjection.Abstractions 8.0.2 THIRD-PARTY-NOTICES.TXT"
+    },
+    {
+      "path": "managed/Microsoft.Extensions.Logging.Abstractions-LICENSE.txt",
+      "sha256": "D7A68596AB69B06F51CA278A6545148E4269A9381C26D597C13DF5D88E08CF5B",
+      "component": "Microsoft.Extensions.Logging.Abstractions",
+      "version": "8.0.3",
+      "license": "MIT",
+      "source": "NuGet Microsoft.Extensions.Logging.Abstractions 8.0.3 LICENSE.TXT"
+    },
+    {
+      "path": "managed/Microsoft.Extensions.Logging.Abstractions-THIRD-PARTY-NOTICES.txt",
+      "sha256": "B60B2912DA28EAA6518593C9E2EFB5334EE062D3C42E80D8FDFA806B3DC52977",
+      "component": "Microsoft.Extensions.Logging.Abstractions",
+      "version": "8.0.3",
+      "license": "Third-party notices",
+      "source": "NuGet Microsoft.Extensions.Logging.Abstractions 8.0.3 THIRD-PARTY-NOTICES.TXT"
+    },
+    {
+      "path": "managed/Microsoft.Web.WebView2-LICENSE.txt",
+      "sha256": "0AF8F1B807512AAE39C2AC1AA4D0CAE65CABECB6FD554B8439A5162A0D6ECA55",
+      "component": "Microsoft.Web.WebView2",
+      "version": "1.0.3719.77",
+      "license": "BSD-style license",
+      "source": "NuGet Microsoft.Web.WebView2 1.0.3719.77 LICENSE.txt"
+    },
+    {
+      "path": "managed/Microsoft.Web.WebView2-NOTICE.txt",
+      "sha256": "106423785C5B7EBA0A8E61D1837F2132E9C828E20AD530F565D981C1DF60DD90",
+      "component": "Microsoft.Web.WebView2",
+      "version": "1.0.3719.77",
+      "license": "Third-party notices",
+      "source": "NuGet Microsoft.Web.WebView2 1.0.3719.77 NOTICE.txt"
+    },
+    {
+      "path": "managed/SSH.NET-LICENSE.txt",
+      "sha256": "84C79A38515DE2833A7C353395E04056C0CBD77545D450FE216D569E1570B78E",
+      "component": "SSH.NET",
+      "version": "2026.0.0",
+      "license": "MIT",
+      "source": "https://github.com/sshnet/SSH.NET/blob/7b2fd3dbf2c86a80a7b06cea020aa5f821c9902e/LICENSE"
+    },
+    {
+      "path": "managed/SSH.NET-THIRD-PARTY-NOTICES.txt",
+      "sha256": "9CE436C5811F18BA3DEB9442DACDBAD4FADA7923CBA5A582A4250A5E4B195426",
+      "component": "SSH.NET",
+      "version": "2026.0.0",
+      "license": "Third-party notices",
+      "source": "https://github.com/sshnet/SSH.NET/blob/7b2fd3dbf2c86a80a7b06cea020aa5f821c9902e/THIRD-PARTY-NOTICES.TXT"
+    },
+    {
+      "path": "terminal/Microsoft-Terminal-LICENSE.txt",
+      "sha256": "5D177F23ECFEB0EA8E050B6A5A16355E1AE9A0B286436CA8F83ED08B3795BE6B",
+      "component": "Microsoft Terminal",
+      "version": "1.24.11911.0",
+      "license": "MIT",
+      "source": "https://github.com/microsoft/terminal/blob/5a830b2bf7c053d5c7ac22208fe5a346cb5dd3dc/LICENSE; Connector companion patches under tools/native-terminal-app and retained legacy control patches under tools/native-terminal"
+    },
+    {
+      "path": "terminal/Microsoft-Terminal-NOTICE.txt",
+      "sha256": "E7FBAADEE6AB20C28B87730A510EE5F5815D8FB4BD88D1D54D282DC2A74C0726",
+      "component": "Microsoft Terminal",
+      "version": "1.24.11911.0",
+      "license": "Third-party notices",
+      "source": "https://github.com/microsoft/terminal/blob/5a830b2bf7c053d5c7ac22208fe5a346cb5dd3dc/NOTICE.md; Connector companion patches under tools/native-terminal-app and retained legacy control patches under tools/native-terminal"
+    },
+    {
+      "path": "terminal/Microsoft-UI-Xaml-2.8.4-LICENSE.txt",
+      "sha256": "394500B97C5F2F7CBB18FD9AA3A9BCC4E11F48B6423AA1E48F3E9C1BBE4A9FEA",
+      "component": "Microsoft.UI.Xaml",
+      "version": "2.8.4",
+      "license": "Microsoft Windows UI Library binary license",
+      "source": "Pinned NuGet Microsoft.UI.Xaml 2.8.4 license.txt; exact package binary license bytes, not source-MIT terms"
+    },
+    {
+      "path": "terminal/Microsoft-ThemeHelpers-0.8.250811004-STATUS.txt",
+      "sha256": "812F7770B3473B3E0A2B013309DF340A43E6FA015AB54A901D79E9F51750D70B",
+      "component": "Microsoft.Internal.Windows.Terminal.ThemeHelpers",
+      "version": "0.8.250811004",
+      "license": "Informational status; redistribution terms unverified (not a license grant)",
+      "source": "Pinned NuGet Microsoft.Internal.Windows.Terminal.ThemeHelpers 0.8.250811004; Connector owner-authorized unmodified testing disposition, not vendor license terms"
+    },
+    {
+      "path": "terminal/Microsoft-Windows-CppWinRT-2.0.250303.1-LICENSE.txt",
+      "sha256": "C2CFCCB812FE482101A8F04597DFC5A9991A6B2748266C47AC91B6A5AAE15383",
+      "component": "Microsoft.Windows.CppWinRT",
+      "version": "2.0.250303.1",
+      "license": "MIT",
+      "source": "Pinned Terminal NuGet Microsoft.Windows.CppWinRT 2.0.250303.1 LICENSE"
+    },
+    {
+      "path": "terminal/Microsoft-Windows-ImplementationLibrary-1.0.240122.1-LICENSE.txt",
+      "sha256": "27EBDA9D51F0A56B7E281CCD8230A27236DCB51C05F64B07869ECF6E965D68B0",
+      "component": "Microsoft.Windows.ImplementationLibrary",
+      "version": "1.0.240122.1",
+      "license": "MIT",
+      "source": "Pinned Terminal NuGet Microsoft.Windows.ImplementationLibrary 1.0.240122.1 LICENSE"
+    },
+    {
+      "path": "terminal/Microsoft-Windows-ImplementationLibrary-1.0.240122.1-ThirdPartyNotices.txt",
+      "sha256": "32403680D9C8B4A4C68C0BF650090DCFC063F99AD8A37D7FF84E00D9709A518F",
+      "component": "Microsoft.Windows.ImplementationLibrary",
+      "version": "1.0.240122.1",
+      "license": "Third-party notices",
+      "source": "Pinned Terminal NuGet Microsoft.Windows.ImplementationLibrary 1.0.240122.1 ThirdPartyNotices.txt"
+    },
+    {
+      "path": "terminal/fmt-11.1.4-LICENSE.txt",
+      "sha256": "07580F2A3B35709CE703D523F447B242F6DFEC7582A8C0DF102C7FA2849375F8",
+      "component": "Terminal bundled fmt",
+      "version": "11.1.4",
+      "license": "MIT with optional compiled-code exception",
+      "source": "Terminal pinned vcpkg baseline fe1cde61e971d53c9687cf9a46308f8f55da19fa; fmt 11.1.4 x64-windows-static share/fmt/copyright"
+    },
+    {
+      "path": "terminal/ms-gsl-3.1.0-LICENSE.txt",
+      "sha256": "4C21DC82A1C7186EA754FD59D504C00947953A3401FE8E24EAA44109EF8E2555",
+      "component": "Terminal bundled Microsoft GSL",
+      "version": "3.1.0",
+      "license": "MIT",
+      "source": "Terminal pinned vcpkg baseline fe1cde61e971d53c9687cf9a46308f8f55da19fa; ms-gsl 3.1.0 x64-windows-static share/ms-gsl/copyright"
+    },
+    {
+      "path": "terminal/CLI11-2.4.2-LICENSE.txt",
+      "sha256": "3EE4A90B05DD076B70A36A0330BE8BDFECBE75BBD0FC3343A4F289C86E2063AA",
+      "component": "Terminal bundled CLI11",
+      "version": "2.4.2",
+      "license": "BSD-3-Clause",
+      "source": "Terminal pinned vcpkg baseline fe1cde61e971d53c9687cf9a46308f8f55da19fa; cli11 2.4.2 share/cli11/copyright (upstream notice heading says 2.2; preserved unchanged)"
+    },
+    {
+      "path": "terminal/cmark-0.30.3-LICENSE.txt",
+      "sha256": "C22E885F33B821BDDB24CF007145E5540655B6C0F403E49E6C76A93C28E6D9A9",
+      "component": "Terminal bundled cmark",
+      "version": "0.30.3",
+      "license": "BSD-2-Clause and bundled MIT/CC-BY-SA notices",
+      "source": "Terminal pinned vcpkg baseline fe1cde61e971d53c9687cf9a46308f8f55da19fa; cmark 0.30.3 x64-windows-static share/cmark/copyright"
+    },
+    {
+      "path": "terminal/JsonCpp-1.9.5-LICENSE.txt",
+      "sha256": "CEC0DB5F6D7ED6B3A72647BD50AED02E13C3377FD44382B96DC2915534C042AD",
+      "component": "Terminal bundled JsonCpp",
+      "version": "1.9.5",
+      "license": "Public domain or MIT",
+      "source": "Terminal pinned vcpkg baseline fe1cde61e971d53c9687cf9a46308f8f55da19fa; jsoncpp 1.9.5 x64-windows-static share/jsoncpp/copyright"
+    },
+    {
+      "path": "installer/PS2EXE-1.0.18-NOTICE.txt",
+      "sha256": "F732C3103E21C7D52FFC673557429ACD5C40475E6F52DA887C85EADE230DF614",
+      "component": "PS2EXE installer wrapper",
+      "version": "1.0.18",
+      "license": "Microsoft Limited Public License 1.1 (module-declared; compiler banner says Microsoft Public Licence)",
+      "source": "Installed PS2EXE module 1.0.18 compiled-wrapper source; full module-declared https://github.com/MScholtes/PS2EXE/blob/master/LICENSE captured 2026-09-08, Windows-1252 SHA256 31CBB7C4A4EC3D46302BAC50DCC509FD5FC12AEC8FC47325C2739E79C5C8D3F5; exact build inputs and UTF-8 conversion recorded in notice"
+    },
+    {
+      "path": "THIRD-PARTY-NOTICES.txt",
+      "sha256": "57E8414418555E8E391EB0A2C76BEDEAFDFEAECBF385E40AD9A4FBA52B159708",
+      "component": "The Connector third-party bundle",
+      "version": "7.9.0.7",
+      "license": "Informational index",
+      "source": "Source inventory of the inputs recorded in this manifest; final 7.9 release closure remains pending"
+    }
+  ]
+}

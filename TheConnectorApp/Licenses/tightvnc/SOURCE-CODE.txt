@@ -1,0 +1,19 @@
+TIGHTVNC VIEWER 2.8.88 CORRESPONDING SOURCE RECORD
+
+TightVNC Viewer (tightvnc/tvnviewer.exe) is distributed unmodified under the
+GNU General Public License, version 2. The binary is GlavSoft's signed 64-bit
+build from the official TightVNC 2.8.88 release:
+
+Installer: https://www.tightvnc.com/download/2.8.88/tightvnc-2.8.88-gpl-setup-64bit.msi
+Installer SHA-256: FA86D817AC29C5FFE1E8E7095E738D9BA5CA28AA62304AC234580916622A8CA2
+tvnviewer.exe SHA-256: BD528329BF701F9D3CE42AFEF92C59154365D6D54214AE8E074FF0027428A3D9
+
+GlavSoft publishes the complete corresponding source for that release:
+
+Source archive: https://www.tightvnc.com/download/2.8.88/tightvnc-2.8.88-src-gpl.zip
+
+Recipients of the binary may obtain the corresponding source at no charge
+from that archive. If a recipient cannot access it, contact the project
+business owner for a no-charge copy of the corresponding source.
+
+The applicable license text is provided in TightVNC-GPL-2.0.txt.

@@ -1,0 +1,24 @@
+diff --git a/src/cascadia/CascadiaPackage/Package-Dev.appxmanifest b/src/cascadia/CascadiaPackage/Package-Dev.appxmanifest
+--- a/src/cascadia/CascadiaPackage/Package-Dev.appxmanifest
++++ b/src/cascadia/CascadiaPackage/Package-Dev.appxmanifest
+@@ -20,7 +20,7 @@
+   <Identity
+     Name="TheConnector.Terminal"
+     Publisher="CN=TheConnector"
+-    Version="7.9.0.4" />
++    Version="7.9.0.6" />
+ 
+   <Properties>
+     <DisplayName>The Connector Terminal</DisplayName>
+diff --git a/src/cascadia/LocalTests_TerminalApp/TerminalApp.LocalTests.vcxproj b/src/cascadia/LocalTests_TerminalApp/TerminalApp.LocalTests.vcxproj
+--- a/src/cascadia/LocalTests_TerminalApp/TerminalApp.LocalTests.vcxproj
++++ b/src/cascadia/LocalTests_TerminalApp/TerminalApp.LocalTests.vcxproj
+@@ -74,7 +74,7 @@
+       <DisableSpecificWarnings>4702;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+     </ClCompile>
+     <Link>
+-      <AdditionalDependencies>onecoreuap.lib;%(AdditionalDependencies)</AdditionalDependencies>
++      <AdditionalDependencies>$(OpenConsoleCommonOutDir)TerminalConnection\TerminalConnection.lib;onecoreuap.lib;%(AdditionalDependencies)</AdditionalDependencies>
+     </Link>
+   </ItemDefinitionGroup>
+ 

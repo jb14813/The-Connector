@@ -1,0 +1,5 @@
+{
+  "BaseUrl": "https://login.assetpanda.com",
+  "SnSearchPath": "/capture_systems?search_term={tail}",
+  "AssetItemsSearchPath": "/asset_items?search_term={tail}"
+}

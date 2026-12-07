@@ -1,0 +1,12 @@
+diff --git a/src/cascadia/CascadiaPackage/Package-Dev.appxmanifest b/src/cascadia/CascadiaPackage/Package-Dev.appxmanifest
+--- a/src/cascadia/CascadiaPackage/Package-Dev.appxmanifest
++++ b/src/cascadia/CascadiaPackage/Package-Dev.appxmanifest
+@@ -20,7 +20,7 @@
+   <Identity
+     Name="TheConnector.Terminal"
+     Publisher="CN=TheConnector"
+-    Version="8.0.4.0" />
++    Version="8.0.5.0" />
+ 
+   <Properties>
+     <DisplayName>The Connector Terminal</DisplayName>

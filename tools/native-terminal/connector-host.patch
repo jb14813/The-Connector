@@ -1,0 +1,334 @@
+diff --git a/src/cascadia/TerminalControl/HwndTerminal.cpp b/src/cascadia/TerminalControl/HwndTerminal.cpp
+index 59cadc9..fb65cb1 100644
+--- a/src/cascadia/TerminalControl/HwndTerminal.cpp
++++ b/src/cascadia/TerminalControl/HwndTerminal.cpp
+@@ -303,7 +303,9 @@ HRESULT HwndTerminal::Initialize()
+ 
+     _terminal->Create({ 80, 25 }, 9001, *_renderer);
+     _terminal->SetWriteInputCallback([=](std::wstring_view input) noexcept { _WriteTextToConnection(input); });
+-    _terminal->SetCopyToClipboardCallback([=](wil::zwstring_view text) noexcept { _CopyTextToSystemClipboard(text, {}, {}); });
++    // Connector: remote OSC52 must never write the local clipboard. Keep a callable
++    // no-op because TerminalApi invokes it unconditionally. Explicit copy is separate.
++    _terminal->SetCopyToClipboardCallback([](wil::zwstring_view) noexcept {});
+     _renderer->EnablePainting();
+ 
+     _multiClickTime = std::chrono::milliseconds{ GetDoubleClickTime() };
+@@ -354,13 +356,13 @@ void HwndTerminal::_WriteTextToConnection(const std::wstring_view input) noexcep
+ 
+     try
+     {
+-        auto callingText{ wil::make_cotaskmem_string(input.data(), input.size()) };
+-        _pfnWriteCallback(callingText.release());
++        // Borrowed for this synchronous callback; managed code copies with length.
++        _pfnWriteCallback(input.data(), gsl::narrow<int>(input.size()));
+     }
+     CATCH_LOG();
+ }
+ 
+-void HwndTerminal::RegisterWriteCallback(const void _stdcall callback(wchar_t*))
++void HwndTerminal::RegisterWriteCallback(const void _stdcall callback(const wchar_t*, int))
+ {
+     _pfnWriteCallback = callback;
+ }
+@@ -487,7 +489,7 @@ try
+ }
+ CATCH_LOG()
+ 
+-void _stdcall TerminalRegisterWriteCallback(void* terminal, const void __stdcall callback(wchar_t*))
++void _stdcall TerminalRegisterWriteCallback(void* terminal, const void __stdcall callback(const wchar_t*, int))
+ try
+ {
+     const auto publicTerminal = static_cast<HwndTerminal*>(terminal);
+@@ -495,11 +497,11 @@ try
+ }
+ CATCH_LOG()
+ 
+-void _stdcall TerminalSendOutput(void* terminal, LPCWSTR data)
++void _stdcall TerminalSendOutput(void* terminal, LPCWSTR data, int length)
+ try
+ {
+     const auto publicTerminal = static_cast<HwndTerminal*>(terminal);
+-    publicTerminal->SendOutput(data);
++    publicTerminal->SendOutput(std::wstring_view{ data, gsl::narrow<size_t>(length) });
+ }
+ CATCH_LOG()
+ 
+@@ -1156,9 +1158,37 @@ void HwndTerminal::_PasteTextFromClipboard() noexcept
+         return;
+     }
+ 
+-    if (const auto pwstr = static_cast<PCWCH>(GlobalLock(ClipboardDataHandle)))
+-    {
+-        _WriteTextToConnection(pwstr);
++    if (const auto pwstr = static_cast<PCWCH>(GlobalLock(ClipboardDataHandle)))
++    {
++        try
++        {
++            // Only reached by deliberate right-click paste. Strip ESC so clipboard
++            // text cannot terminate bracketed paste; normalize CRLF/LF to CR.
++            std::wstring paste;
++            const auto bracketed = _terminal->IsXtermBracketedPasteModeEnabled();
++            if (bracketed)
++            {
++                paste.append(L"\x1b[200~");
++            }
++            for (const auto* current = pwstr; *current; ++current)
++            {
++                if (*current == L'\x1b')
++                {
++                    continue;
++                }
++                if (*current == L'\n' && current != pwstr && current[-1] == L'\r')
++                {
++                    continue;
++                }
++                paste.push_back(*current == L'\n' ? L'\r' : *current);
++            }
++            if (bracketed)
++            {
++                paste.append(L"\x1b[201~");
++            }
++            _WriteTextToConnection(paste);
++        }
++        CATCH_LOG();
+     }
+ 
+     GlobalUnlock(ClipboardDataHandle);
+diff --git a/src/cascadia/TerminalControl/HwndTerminal.hpp b/src/cascadia/TerminalControl/HwndTerminal.hpp
+index 90eddcb..ae4b530 100644
+--- a/src/cascadia/TerminalControl/HwndTerminal.hpp
++++ b/src/cascadia/TerminalControl/HwndTerminal.hpp
+@@ -43,7 +43,7 @@ typedef struct _TerminalTheme
+ extern "C" {
+ __declspec(dllexport) void _stdcall AvoidBuggyTSFConsoleFlags();
+ __declspec(dllexport) HRESULT _stdcall CreateTerminal(HWND parentHwnd, _Out_ void** hwnd, _Out_ void** terminal);
+-__declspec(dllexport) void _stdcall TerminalSendOutput(void* terminal, LPCWSTR data);
++__declspec(dllexport) void _stdcall TerminalSendOutput(void* terminal, LPCWSTR data, int length);
+ __declspec(dllexport) void _stdcall TerminalRegisterScrollCallback(void* terminal, void __stdcall callback(int, int, int));
+ __declspec(dllexport) HRESULT _stdcall TerminalTriggerResize(_In_ void* terminal, _In_ til::CoordType width, _In_ til::CoordType height, _Out_ til::size* dimensions);
+ __declspec(dllexport) HRESULT _stdcall TerminalTriggerResizeWithDimension(_In_ void* terminal, _In_ til::size dimensions, _Out_ til::size* dimensionsInPixels);
+@@ -55,7 +55,7 @@ __declspec(dllexport) const wchar_t* _stdcall TerminalGetSelection(void* termina
+ __declspec(dllexport) bool _stdcall TerminalIsSelectionActive(void* terminal);
+ __declspec(dllexport) void _stdcall DestroyTerminal(void* terminal);
+ __declspec(dllexport) void _stdcall TerminalSetTheme(void* terminal, TerminalTheme theme, LPCWSTR fontFamily, til::CoordType fontSize, int newDpi);
+-__declspec(dllexport) void _stdcall TerminalRegisterWriteCallback(void* terminal, const void __stdcall callback(wchar_t*));
++__declspec(dllexport) void _stdcall TerminalRegisterWriteCallback(void* terminal, const void __stdcall callback(const wchar_t*, int));
+ __declspec(dllexport) void _stdcall TerminalSendKeyEvent(void* terminal, WORD vkey, WORD scanCode, WORD flags, bool keyDown);
+ __declspec(dllexport) void _stdcall TerminalSendCharEvent(void* terminal, wchar_t ch, WORD flags, WORD scanCode);
+ __declspec(dllexport) void _stdcall TerminalBlinkCursor(void* terminal);
+@@ -80,7 +80,7 @@ public:
+     void SendOutput(std::wstring_view data);
+     HRESULT Refresh(const til::size windowSize, _Out_ til::size* dimensions);
+     void RegisterScrollCallback(std::function<void(int, int, int)> callback);
+-    void RegisterWriteCallback(const void _stdcall callback(wchar_t*));
++    void RegisterWriteCallback(const void _stdcall callback(const wchar_t*, int));
+     ::Microsoft::Console::Render::IRenderData* GetRenderData() const noexcept;
+     HWND GetHwnd() const noexcept;
+ 
+@@ -106,7 +106,7 @@ private:
+     FontInfoDesired _desiredFont;
+     FontInfo _actualFont;
+     int _currentDpi;
+-    std::function<void(wchar_t*)> _pfnWriteCallback;
++    std::function<void(const wchar_t*, int)> _pfnWriteCallback;
+     ::Microsoft::WRL::ComPtr<HwndTerminalAutomationPeer> _uiaProvider;
+ 
+     std::unique_ptr<::Microsoft::Terminal::Core::Terminal> _terminal;
+diff --git a/src/cascadia/WpfTerminalControl/NativeMethods.cs b/src/cascadia/WpfTerminalControl/NativeMethods.cs
+index 96678f7..ed2cee1 100644
+--- a/src/cascadia/WpfTerminalControl/NativeMethods.cs
++++ b/src/cascadia/WpfTerminalControl/NativeMethods.cs
+@@ -17,7 +17,7 @@ namespace Microsoft.Terminal.Wpf
+         public delegate void ScrollCallback(int viewTop, int viewHeight, int bufferSize);
+ 
+         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+-        public delegate void WriteCallback([In, MarshalAs(UnmanagedType.LPWStr)] string data);
++        public delegate void WriteCallback(IntPtr data, int length);
+ 
+         public enum WindowMessage : int
+         {
+@@ -186,7 +186,7 @@ namespace Microsoft.Terminal.Wpf
+         public static extern void CreateTerminal(IntPtr parent, out IntPtr hwnd, out IntPtr terminal);
+ 
+         [DllImport("Microsoft.Terminal.Control.dll", CharSet = CharSet.Unicode, CallingConvention = CallingConvention.StdCall, PreserveSig = true)]
+-        public static extern void TerminalSendOutput(IntPtr terminal, string lpdata);
++        public static extern void TerminalSendOutput(IntPtr terminal, string lpdata, int length);
+ 
+         [DllImport("Microsoft.Terminal.Control.dll", CharSet = CharSet.Unicode, CallingConvention = CallingConvention.StdCall, PreserveSig = false)]
+         public static extern void TerminalTriggerResize(IntPtr terminal, int width, int height, out TilSize dimensions);
+diff --git a/src/cascadia/WpfTerminalControl/TerminalContainer.cs b/src/cascadia/WpfTerminalControl/TerminalContainer.cs
+index 348c006..a8e50dc 100644
+--- a/src/cascadia/WpfTerminalControl/TerminalContainer.cs
++++ b/src/cascadia/WpfTerminalControl/TerminalContainer.cs
+@@ -332,11 +332,35 @@ namespace Microsoft.Terminal.Wpf
+         }
+ 
+         /// <inheritdoc/>
+-        protected override void DestroyWindowCore(HandleRef hwnd)
+-        {
+-            NativeMethods.DestroyTerminal(this.terminal);
+-            this.terminal = IntPtr.Zero;
+-        }
++        protected override void DestroyWindowCore(HandleRef hwnd)
++        {
++            this.blinkTimer?.Stop();
++            NativeMethods.DestroyTerminal(this.terminal);
++            this.terminal = IntPtr.Zero;
++            this.hwnd = IntPtr.Zero;
++        }
++
++        /// <inheritdoc/>
++        protected override void Dispose(bool disposing)
++        {
++            if (disposing)
++            {
++                this.blinkTimer?.Stop();
++                this.blinkTimer = null;
++                this.MessageHook -= this.TerminalContainer_MessageHook;
++                this.GotFocus -= this.TerminalContainer_GotFocus;
++                if (this.connection != null)
++                {
++                    this.connection.TerminalOutput -= this.Connection_TerminalOutput;
++                    this.connection = null;
++                }
++
++                this.TerminalScrolled = null;
++                this.UserScrolled = null;
++            }
++
++            base.Dispose(disposing);
++        }
+ 
+         private static void UnpackKeyMessage(IntPtr wParam, IntPtr lParam, out ushort vkey, out ushort scanCode, out ushort flags)
+         {
+@@ -409,7 +433,7 @@ namespace Microsoft.Terminal.Wpf
+                     case NativeMethods.WindowMessage.WM_WINDOWPOSCHANGED:
+                         var windowpos = (NativeMethods.WINDOWPOS)Marshal.PtrToStructure(lParam, typeof(NativeMethods.WINDOWPOS));
+                         if (((NativeMethods.SetWindowPosFlags)windowpos.flags).HasFlag(NativeMethods.SetWindowPosFlags.SWP_NOSIZE)
+-                            || (windowpos.cx == 0 && windowpos.cy == 0))
++                            || windowpos.cx <= 0 || windowpos.cy <= 0)
+                         {
+                             break;
+                         }
+@@ -455,7 +479,7 @@ namespace Microsoft.Terminal.Wpf
+                 return;
+             }
+ 
+-            NativeMethods.TerminalSendOutput(this.terminal, e.Data);
++            NativeMethods.TerminalSendOutput(this.terminal, e.Data, e.Data.Length);
+         }
+ 
+         private void OnScroll(int viewTop, int viewHeight, int bufferSize)
+@@ -463,9 +487,9 @@ namespace Microsoft.Terminal.Wpf
+             this.TerminalScrolled?.Invoke(this, (viewTop, viewHeight, bufferSize));
+         }
+ 
+-        private void OnWrite(string data)
+-        {
+-            this.Connection?.WriteInput(data);
++        private void OnWrite(IntPtr data, int length)
++        {
++            this.Connection?.WriteInput(Marshal.PtrToStringUni(data, length));
+         }
+     }
+ }
+diff --git a/src/cascadia/WpfTerminalControl/TerminalControl.xaml.cs b/src/cascadia/WpfTerminalControl/TerminalControl.xaml.cs
+index 611cde5..0159014 100644
+--- a/src/cascadia/WpfTerminalControl/TerminalControl.xaml.cs
++++ b/src/cascadia/WpfTerminalControl/TerminalControl.xaml.cs
+@@ -17,9 +17,10 @@ namespace Microsoft.Terminal.Wpf
+     /// <summary>
+     /// A basic terminal control. This control can receive and render standard VT100 sequences.
+     /// </summary>
+-    public partial class TerminalControl : UserControl
+-    {
+-        private int accumulatedDelta = 0;
++    public partial class TerminalControl : UserControl, IDisposable
++    {
++        private int accumulatedDelta = 0;
++        private bool disposed;
+ 
+         /// <summary>
+         /// Initializes a new instance of the <see cref="TerminalControl"/> class.
+@@ -43,8 +44,8 @@ namespace Microsoft.Terminal.Wpf
+         /// <summary>
+         /// Gets the current character columns available to the terminal.
+         /// </summary>
+-        public int Columns => this.termContainer.Columns;
+-
++        public int Columns => this.termContainer.Columns;
++
+         /// <summary>
+         /// Gets or sets a value indicating whether if the renderer should automatically resize to fill the control
+         /// on user action.
+@@ -66,10 +67,30 @@ namespace Microsoft.Terminal.Wpf
+         /// <summary>
+         /// Gets size of the terminal renderer.
+         /// </summary>
+-        private Size TerminalRendererSize
+-        {
+-            get => this.termContainer.TerminalRendererSize;
+-        }
++        private Size TerminalRendererSize
++        {
++            get => this.termContainer.TerminalRendererSize;
++        }
++
++        /// <summary>
++        /// Releases the owned native host and its dispatcher callbacks on the UI thread.
++        /// </summary>
++        public void Dispose()
++        {
++            this.Dispatcher.VerifyAccess();
++            if (this.disposed)
++            {
++                return;
++            }
++
++            this.disposed = true;
++            this.termContainer.TerminalScrolled -= this.TermControl_TerminalScrolled;
++            this.termContainer.UserScrolled -= this.TermControl_UserScrolled;
++            this.scrollbar.MouseWheel -= this.Scrollbar_MouseWheel;
++            this.scrollbar.Scroll -= this.Scrollbar_Scroll;
++            this.GotFocus -= this.TerminalControl_GotFocus;
++            this.termContainer.Dispose();
++        }
+ 
+         /// <summary>
+         /// Sets the theme for the terminal. This includes font family, size, color, as well as background and foreground colors.
+@@ -255,9 +276,14 @@ namespace Microsoft.Terminal.Wpf
+                 return;
+             }
+ 
+-            this.Dispatcher.InvokeAsync(() =>
+-            {
+-                var lines = -this.accumulatedDelta / lineDelta;
++            this.Dispatcher.InvokeAsync(() =>
++            {
++                if (this.disposed)
++                {
++                    return;
++                }
++
++                var lines = -this.accumulatedDelta / lineDelta;
+                 this.scrollbar.Value += lines;
+                 this.accumulatedDelta = 0;
+ 
+@@ -267,9 +293,14 @@ namespace Microsoft.Terminal.Wpf
+ 
+         private void TermControl_TerminalScrolled(object sender, (int viewTop, int viewHeight, int bufferSize) e)
+         {
+-            this.Dispatcher.InvokeAsync(() =>
+-            {
+-                this.scrollbar.Minimum = 0;
++            this.Dispatcher.InvokeAsync(() =>
++            {
++                if (this.disposed)
++                {
++                    return;
++                }
++
++                this.scrollbar.Minimum = 0;
+                 this.scrollbar.Maximum = e.bufferSize - e.viewHeight;
+                 this.scrollbar.Value = e.viewTop;
+                 this.scrollbar.ViewportSize = e.viewHeight;

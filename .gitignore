@@ -1,0 +1,62 @@
+# Build output
+/.worktrees/
+/**/bin/
+/**/obj/
+/packages/
+**/TestResults/
+
+# Local saved log copies (user-managed)
+/docs/app/
+
+# Published binaries
+/TheConnector.exe
+*.pdb
+/Spookfish-VNC.vnc
+/aircraft_ip_report.csv
+/cert/
+/Reports/
+/Testing_env/
+
+# IDE/user-specific
+*.user
+/.vs/
+.playwright-mcp/
+.delete/
+
+# Claude agent memory snapshot (local copy of operational notes; may contain secrets)
+/memory/
+
+# Prevent reintroduction of the sensitive browser/runtime export reviewed 2026-09-02
+/docs/App.zip
+
+# Agent tool artifacts (claude-flow / swarm vector DB)
+ruvector.db
+
+# NuGet
+*.nupkg
+
+# Generated internal source handoff packages
+/artifacts/
+
+# Local checkout-guide source material; track only the sanitized consolidated guide
+/docs/Pacific checkout guide/**
+!/docs/Pacific checkout guide/BigEye Checkout Process Using The Connector.docx
+
+# Agent tool state (claude-flow policy receipts); sits beside ruvector.db
+.claude-flow/
+
+# Local scratch and log copies from other systems; never repository inputs
+/tmp/
+/docs/alt sys logs/
+
+# Copy-station source material (Confluence exports with station logins); track only the sanitized guide
+/docs/Copy station info/
+
+# Chef policy page export; the sanitized guide docx is the only tracked copy
+/docs/Chef policy guide/*.aspx
+
+# Screenshot tool output (tools/New-ManualScreenshots.ps1); regenerable, the curated captures live beside it
+/docs/Screenshots/generated/
+
+# Local-only copies excluded from the public source snapshot
+/excluded-internal-docs/

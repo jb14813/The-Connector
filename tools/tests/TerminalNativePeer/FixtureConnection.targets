@@ -1,0 +1,24 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Test orchestration only. The release wrapper never imports this file. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'TerminalConnection'">
+    <ProjectReference Update="@(ProjectReference)">
+      <GlobalPropertiesToRemove>OutDir;IntDir;%(GlobalPropertiesToRemove)</GlobalPropertiesToRemove>
+    </ProjectReference>
+    <_ConnectorStrictTrust Include="@(ClCompile->WithMetadataValue('Identity', 'ConnectorParentTrust.cpp'))" />
+    <ClCompile Remove="ConnectorParentTrust.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)FixtureParentTrust.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+  </ItemGroup>
+  <ItemDefinitionGroup Condition="'$(MSBuildProjectName)' == 'TerminalConnection'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(OpenConsoleDir)obj\$(Platform)\$(Configuration)\OpenConsoleProxy;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <Target Name="RecordConnectorFixtureSources" BeforeTargets="ClCompile" Condition="'$(MSBuildProjectName)' == 'TerminalConnection'">
+    <Error Condition="'@(_ConnectorStrictTrust->Count())' != '1'" Text="Fixture requires exactly one existing strict trust translation unit." />
+    <Error Condition="'$(OutDir)' == '$(OpenConsoleCommonOutDir)TerminalConnection\'" Text="Fixture cannot overwrite the strict production output." />
+    <WriteLinesToFile File="$(OutDir)fixture-sources.txt" Lines="@(ClCompile->'%(FullPath)')" Overwrite="true" />
+    <WriteLinesToFile File="$(OutDir)fixture-options.txt" Lines="VCToolsVersion=$(VCToolsVersion);WindowsTargetPlatformVersion=$(WindowsTargetPlatformVersion);CLToolPath=$(CLToolPath);IntDir=$(IntDir);OutDir=$(OutDir);AdditionalIncludeDirectories=%(ClCompile.AdditionalIncludeDirectories);RuntimeLibrary=%(ClCompile.RuntimeLibrary)" Overwrite="true" />
+  </Target>
+</Project>

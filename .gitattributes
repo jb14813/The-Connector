@@ -1,0 +1,5 @@
+/TheConnectorApp/Licenses/** -text whitespace=-trailing-space
+/docs/compliance/sbom/*.cdx.json text eol=lf
+"/docs/Pacific checkout guide/BigEye Checkout Process Using The Connector.docx" export-ignore
+"/docs/Chef policy guide/Managing Chef Policies Using The Connector.docx" export-ignore
+"/docs/Copy station guide/Running Beaver + DnD Using The Connector.docx" export-ignore

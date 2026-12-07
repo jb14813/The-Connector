@@ -1,0 +1,10 @@
+Microsoft.Internal.Windows.Terminal.ThemeHelpers 0.8.250811004
+INFORMATIONAL TESTING STATUS - NOT A LICENSE GRANT
+
+The unmodified pinned TerminalThemeHelpers.dll is retained for owner-authorized
+Connector testing. Its redistribution terms remain unverified.
+
+This status record is informational only. It is not a license grant, does not
+replace vendor terms, and does not establish redistribution permission or
+legal/company approval. Testing authorization and verified file identity do
+not resolve the outstanding redistribution terms.

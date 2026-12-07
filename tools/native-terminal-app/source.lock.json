@@ -1,0 +1,741 @@
+{
+  "schemaVersion": 1,
+  "upstreamRepository": "https://github.com/microsoft/terminal.git",
+  "upstreamTag": "v1.24.11911.0",
+  "upstreamCommit": "5a830b2bf7c053d5c7ac22208fe5a346cb5dd3dc",
+  "upstreamTagObject": "71e0178a4673a49f75f68689a30c5f6f43f57661",
+  "connectorVersion": "8.0.9.0",
+  "trustClassification": {
+    "input": "runtime-trust-roles.json",
+    "sha256Lf": "DBB64E960746A709CFB0CCBA1959720AEE8AD12028011BE50A4D9AEFE34A19AF",
+    "status": "connector-task5-full-closure-not-yet-slimmed"
+  },
+  "configuration": "Release",
+  "architecture": "x64",
+  "vcToolsVersion": "14.44.35207",
+  "windowsTargetPlatformVersion": "10.0.22621.0",
+  "packageIdentity": "TheConnector.Terminal",
+  "packageVersion": "8.0.9.0",
+  "themeHelpers": {
+    "version": "0.8.250811004",
+    "modification": "none",
+    "licenseStatus": "redistribution-unverified-owner-testing-only"
+  },
+  "overlays": [
+    {
+      "input": "overlay/LocalTests_TerminalApp/ConnectorTransferTests.cpp",
+      "sha256": "6CAA556261FE2265F7BCBCBA1A9F2FB8AE4EA8BCFF0917A246AE9DAF9DC4FAE1",
+      "target": "src/cascadia/LocalTests_TerminalApp/ConnectorTransferTests.cpp"
+    },
+    {
+      "input": "overlay/TerminalConnection/ConnectorConnection.cpp",
+      "sha256": "E8BD1C6B829CAA86FFDAD34216255FF0C380059759F9997E9F85F124F4E187AD",
+      "target": "src/cascadia/TerminalConnection/ConnectorConnection.cpp"
+    },
+    {
+      "input": "overlay/TerminalConnection/ConnectorConnection.h",
+      "sha256": "A00E574EFE18E4FD8CB8E9B826055272FC3A54EE885B98EED48D42D3B4C62766",
+      "target": "src/cascadia/TerminalConnection/ConnectorConnection.h"
+    },
+    {
+      "input": "overlay/TerminalConnection/ConnectorParentTrust.cpp",
+      "sha256": "9850E648ADF32A6182CF93C670CBC9396AF5E6530AFD0E224B65BA259FA78294",
+      "target": "src/cascadia/TerminalConnection/ConnectorParentTrust.cpp"
+    },
+    {
+      "input": "overlay/TerminalConnection/ConnectorPipeClient.cpp",
+      "sha256": "FA64047C8A8D2E6D35A064DC19FE7605BE4F81AC8398137B8542FCC11B1B0343",
+      "target": "src/cascadia/TerminalConnection/ConnectorPipeClient.cpp"
+    },
+    {
+      "input": "overlay/TerminalConnection/ConnectorPipeClient.h",
+      "sha256": "6AC93F456469D995443855482500C8D646EF086ECFD1D57522BFBAA00AEA0A3B",
+      "target": "src/cascadia/TerminalConnection/ConnectorPipeClient.h"
+    },
+    {
+      "input": "overlay/TerminalConnection/ConnectorPipeEndpoint.cpp",
+      "sha256": "114460C7889F835F1FD881DC6590F4CDDD44C69EC8D30DDC6BD3237AE4FBDA79",
+      "target": "src/cascadia/TerminalConnection/ConnectorPipeEndpoint.cpp"
+    },
+    {
+      "input": "overlay/TerminalConnection/ConnectorWire.cpp",
+      "sha256": "448E042F74A80C2D7934C3AF0F37E32AE3783F7F4E7A212C21A0E812B50BC8E9",
+      "target": "src/cascadia/TerminalConnection/ConnectorWire.cpp"
+    },
+    {
+      "input": "overlay/TerminalConnection/ConnectorWire.h",
+      "sha256": "FAF0EF0AD309663BA753FB18C64C629377791448041C4421DD55BA9BF00EE0A8",
+      "target": "src/cascadia/TerminalConnection/ConnectorWire.h"
+    },
+    {
+      "input": "overlay/TerminalSettingsModel/ConnectorPolicy.h",
+      "sha256": "34E2AAD3817CAD7D8E1F370EAFE41188726B41B7E9B18D3AB1F482553886DA1A",
+      "target": "src/cascadia/TerminalSettingsModel/ConnectorPolicy.h"
+    },
+    {
+      "input": "overlay/TerminalSettingsModel/ConnectorSettings.h",
+      "sha256": "BF8FAEE2153AF424354F52F2BD18FA48B75259AC525613406EAD542D7B81016F",
+      "target": "src/cascadia/TerminalSettingsModel/ConnectorSettings.h"
+    },
+    {
+      "input": "overlay/UnitTests_Control/ConnectorAdapterFixture.inc",
+      "sha256": "68BCD1E0C066638AD10A46C8DBD3D558C6BAF55E7AA4DAD581DEC8413CF04131",
+      "target": "src/cascadia/UnitTests_Control/ConnectorAdapterFixture.inc"
+    },
+    {
+      "input": "overlay/UnitTests_Control/ConnectorFactoryFixture.inc",
+      "sha256": "F323B000ED5CF09C7A12D415687F618B2503F9B5241F0F7FA8C1F30393DDFF2F",
+      "target": "src/cascadia/UnitTests_Control/ConnectorFactoryFixture.inc"
+    },
+    {
+      "input": "overlay/UnitTests_SettingsModel/ConnectorDispatchTests.cpp",
+      "sha256": "CDB169CAD6B6F8640C963F99B5205D4A0C593CFF5DB8F1C3E40E98315622C11C",
+      "target": "src/cascadia/UnitTests_SettingsModel/ConnectorDispatchTests.cpp"
+    },
+    {
+      "input": "overlay/UnitTests_SettingsModel/ConnectorPolicyTests.cpp",
+      "sha256": "36DD9DA6C81E4A398DF03096DA79760CC04306769504F4CED68941E5D92DFA38",
+      "target": "src/cascadia/UnitTests_SettingsModel/ConnectorPolicyTests.cpp"
+    },
+    {
+      "input": "overlay/UnitTests_SettingsModel/ConnectorSettingsTests.cpp",
+      "sha256": "DFD9C8CC1E2C256E02F8572898EC7A37C545CBBDACAE693A95F63B7C2A076F69",
+      "target": "src/cascadia/UnitTests_SettingsModel/ConnectorSettingsTests.cpp"
+    },
+    {
+      "input": "overlay/ut_app/ConnectorWireTests.cpp",
+      "sha256": "8E758184F8882372A9E56E9B94DA738FD6CD144C25EA3FE034C676249CB4D88D",
+      "target": "src/cascadia/ut_app/ConnectorWireTests.cpp"
+    },
+    {
+      "input": "overlay/WindowsTerminal/ConnectorBootstrap.cpp",
+      "sha256": "1001E59F768C497A4122010E6D5730722B57735FAA6249F2203B535204735ECF",
+      "target": "src/cascadia/WindowsTerminal/ConnectorBootstrap.cpp"
+    },
+    {
+      "input": "overlay/WindowsTerminal/ConnectorBootstrap.h",
+      "sha256": "45DF2C9651E3A83794B0339B5694BF5B3460094DD2BF082ADE1F4C6279724AA7",
+      "target": "src/cascadia/WindowsTerminal/ConnectorBootstrap.h"
+    },
+    {
+      "input": "overlay/WindowsTerminal/ConnectorDisplayIdentity.h",
+      "sha256": "4CDD21A17257681BC380081FA0D419B926D5BD8A2B107290DD445171FE4A4272",
+      "target": "src/cascadia/WindowsTerminal/ConnectorDisplayIdentity.h"
+    },
+    {
+      "input": "overlay/WindowsTerminal/ConnectorVersion.rc",
+      "sha256": "9A21C9C35BB24809EF43B7902C3ECD5C0F3D7FE43B63F499D06E2DD2ADDC83EA",
+      "target": "src/cascadia/WindowsTerminal/ConnectorVersion.rc"
+    },
+    {
+      "input": "overlay/WindowsTerminal/ConnectorWindowMessage.h",
+      "sha256": "6F35A1CB9D85ABF5E1958DD29D0DFBFDA8A0DAEB732DC4939214313E47470D14",
+      "target": "src/cascadia/WindowsTerminal/ConnectorWindowMessage.h"
+    },
+    {
+      "input": "protocol/frames.json",
+      "target": "src/cascadia/ut_app/ConnectorFrames.json",
+      "sha256": "05373123C1DC09BFCBB4939C9C8316F45E5625893C333B2C1E02FA04FF5C41B1"
+    },
+    {
+      "input": "../../TheConnectorApp/Assets/Connector.ico",
+      "target": "src/cascadia/WindowsTerminal/Connector.ico",
+      "sha256": "836CD22CF00C99C24C7897157F9446BE710A431CD203B4C7ED4FBD573CC969F5"
+    },
+    {
+      "input": "overlay/UnitTests_Control/ConnectorIdentityFixture.inc",
+      "sha256": "FE78EC2B490676C130377FDE67FC4CC81BC11E583D43EDB5CC53AE4DF35EECF6",
+      "target": "src/cascadia/UnitTests_Control/ConnectorIdentityFixture.inc"
+    },
+    {
+      "input": "overlay/UnitTests_Control/ConnectorIdentityBoundaryFixture.inc",
+      "sha256": "AB9D6F46BF29BB4753A51B9FB404D6576CC83B4A672422B455480B9AEAF3FE18",
+      "target": "src/cascadia/UnitTests_Control/ConnectorIdentityBoundaryFixture.inc"
+    },
+    {
+      "input": "overlay/TerminalApp/ConnectorMoveIdentity.h",
+      "sha256": "FE82B5BBD65010FC940B8E0ED4A9FA6CC90845631F555E5B7DB390C08464A6C8",
+      "target": "src/cascadia/TerminalApp/ConnectorMoveIdentity.h"
+    },
+    {
+      "input": "overlay/UnitTests_Control/ConnectorCapacityFixture.inc",
+      "sha256": "4AFB04D8D71C8E03E5F841FFD902BC6B8E9276F950AED4F2CD3A20617F635131",
+      "target": "src/cascadia/UnitTests_Control/ConnectorCapacityFixture.inc"
+    },
+    {
+      "sha256": "504D6319EA4F376AA2EABE13CF55708851F4A4982D1223FCEA8EE7FC520D6401",
+      "target": "src/cascadia/TerminalApp/ConnectorSavedCommands.h",
+      "input": "overlay/TerminalApp/ConnectorSavedCommands.h"
+    },
+    {
+      "sha256": "AEFD85BA7D7CD71381FDCDD8CA5C3203A83D8EE6B4BE88805DBFB7037ECDF158",
+      "target": "src/cascadia/TerminalApp/ConnectorSavedCommandsPane.h",
+      "input": "overlay/TerminalApp/ConnectorSavedCommandsPane.h"
+    },
+    {
+      "input": "overlay/LocalTests_TerminalApp/TestHostApp/ConnectorTestIsolation.h",
+      "target": "src/cascadia/LocalTests_TerminalApp/TestHostApp/ConnectorTestIsolation.h",
+      "sha256": "F41EDF76DE7908D185721D3495C528212B0994948895B99368D6675FD80247F2"
+    },
+    {
+      "input": "overlay/LocalTests_TerminalApp/TestHostApp/TestHostDevelopment.sccd",
+      "target": "src/cascadia/LocalTests_TerminalApp/TestHostApp/TestHostDevelopment.sccd",
+      "sha256": "046DE96FF5233E030749136BD3061DC8C2600F8CED075FA5F40753B30515C397"
+    },
+    {
+      "input": "overlay/TerminalApp/ConnectorSavedCommandsEditor.h",
+      "target": "src/cascadia/TerminalApp/ConnectorSavedCommandsEditor.h",
+      "sha256": "245D40B1C32726F968E235B21FB23792418378452340E725A21F08C8221BB8C8"
+    }
+  ],
+  "patches": [
+    {
+      "input": "settings-model-x64-librarian.patch",
+      "sha256Lf": "48F33AD40D941396E8C186630DC8CB1285510C0B06115C1A97F15CFF3351ECAB",
+      "outputs": [
+        {
+          "path": "src/cascadia/TerminalSettingsModel/Microsoft.Terminal.Settings.ModelLib.vcxproj",
+          "sha256Lf": "07BBC53344BAD525A320506F18D1F1FD206AB43724602C30B59C0D44363F2E33"
+        }
+      ]
+    },
+    {
+      "input": "connector-wire-projects.patch",
+      "sha256Lf": "3828579EB38F493285ACAAF7C1242A99B7E1BFBBEABFFC4EEA48B0475BC86A8C",
+      "outputs": [
+        {
+          "path": "src/cascadia/ut_app/TerminalApp.UnitTests.vcxproj",
+          "sha256Lf": "20ECDD97FB1FB2319422B9C2D1C1DA4FD932BBE37E6265D637A187BA4EC53560"
+        },
+        {
+          "path": "src/cascadia/TerminalConnection/TerminalConnection.vcxproj",
+          "sha256Lf": "00ACB2FC2FC4FDC48388DF5D1BA800B9BBA24653C853FA8EDB90311ED2776768"
+        }
+      ]
+    },
+    {
+      "input": "connector-bootstrap.patch",
+      "sha256Lf": "9921254BC7DA6821E30CB4DE980D2CA6492259210B39FEA5CF605A21A0AA6165",
+      "outputs": [
+        {
+          "path": "src/cascadia/TerminalConnection/TerminalConnection.vcxproj",
+          "sha256Lf": "BCB04FD6D649DAADFA06BFE757D4EAB104BC91A463AF02576A93639B8F833F11"
+        },
+        {
+          "path": "src/cascadia/WindowsTerminal/main.cpp",
+          "sha256Lf": "586F26CC6C1C0BBEB3AB53E8E489939DEDD8740F25F196A3A38688EC7BC872B5"
+        },
+        {
+          "path": "src/cascadia/WindowsTerminal/WindowEmperor.cpp",
+          "sha256Lf": "AD2AA833B04A2867AFC54C8BB5A819021178C9F5B90B0CBB408F8D8DC38EAA50"
+        },
+        {
+          "path": "src/cascadia/WindowsTerminal/WindowsTerminal.vcxproj",
+          "sha256Lf": "A2E33501E6DB3E6B2A2CD0AC536346A3C8DBE48082A2EF49ADA3967120F936FE"
+        }
+      ]
+    },
+    {
+      "input": "connector-task5.patch",
+      "sha256Lf": "5DC9059DF078727CC7034754F9925727FC2F72AEB1309DF3EA9FC49A6BDF0C55",
+      "outputs": [
+        {
+          "path": "custom.props",
+          "sha256Lf": "96E8AF73929606686B67B1162CB9C399ADC074673A9878B1155B01AB38A3B2AB"
+        },
+        {
+          "path": "src/cascadia/TerminalSettingsModel/defaults.json",
+          "sha256Lf": "37EA950CF78782087EC6193177675838C254F4A567825F75D29DA4301D52097B"
+        },
+        {
+          "path": "src/cascadia/CascadiaPackage/NOTICE.html",
+          "sha256Lf": "2F03364DD3277226BCFA36C4529335CDC51F0BB340A7803D7B7BBD026F93BAE9"
+        },
+        {
+          "path": "src/cascadia/CascadiaPackage/Package-Dev.appxmanifest",
+          "sha256Lf": "F14942C045AA61A2CC59CDAD8DE3F309B7256A07288000EE5B314EB1896EFCA1"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/AboutDialog.cpp",
+          "sha256Lf": "C1ECF87EA64B37EDA705152CB42BE161FA7B8114ADCEC03539FBD0BE00CB949C"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/AppActionHandlers.cpp",
+          "sha256Lf": "6297E356278B2872F899F9CA326A493D5F4A41C4070D4677F12250B6337C70E0"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/AppLogic.cpp",
+          "sha256Lf": "3AD09613B8CA251229070D50D3051FC16F121DF7AC1724CEBFB15D100C0B91DA"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/CommandPalette.cpp",
+          "sha256Lf": "8752C067B2F466CB886D8E21258BD488FCD5FCEAE0B0A50025C08B7FD9CFFA2B"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/ShortcutActionDispatch.cpp",
+          "sha256Lf": "FE4364D4874AB3C53A399A90BC349EB8067D847D835D9403EDBCE6CA62C441F4"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/Tab.cpp",
+          "sha256Lf": "7A59BDD9159FB8030703BF4395DC5459DD2875F558FA3DDC6EA0D7B26E41BED0"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/TabRowControl.xaml",
+          "sha256Lf": "01E57CF2506B6AFE6BFCC435A16BE8579F4D08E1472E47F74CF61B40E7DC1B65"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/TerminalPage.cpp",
+          "sha256Lf": "769104393991B760EDE78BE572BD637780C1716F328EB3E8EF6FE04504C543A2"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/TerminalPaneContent.cpp",
+          "sha256Lf": "DBD69B082288B4CF2568F4A4F4823292310B10534D0490A3360685BFCE1A3E37"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/TerminalWindow.cpp",
+          "sha256Lf": "4866EAC8034B99C698C5D88194670A92CCEB573FD67B5D4C7AB269030D8EF9BB"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/dll/TerminalApp.vcxproj",
+          "sha256Lf": "2FD9F77702225E1872E7E3BFF4053ECBA1564C8E5A1AB5AB2BFAD421F983EC65"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/init.cpp",
+          "sha256Lf": "BCA1B5F645760E40E37DF426E2C5BD3BF1C35A6C19FE9204358A0F8DB901C636"
+        },
+        {
+          "path": "src/cascadia/TerminalConnection/TerminalConnection.vcxproj",
+          "sha256Lf": "683AC9CC346525197CFA80ED4DA78B23C52F3C512F3B80FDB1F6A9CC9D99F2E1"
+        },
+        {
+          "path": "src/cascadia/TerminalConnection/init.cpp",
+          "sha256Lf": "7AA59036DF02748F488E1171D05CAE0E097B3D94EB2745AC4397BC5F12DDDEF5"
+        },
+        {
+          "path": "src/cascadia/TerminalControl/ControlCore.cpp",
+          "sha256Lf": "2E8882D3F448660E62E1F643262DC65AE8A1F0908FDF690B95F64558B8D24471"
+        },
+        {
+          "path": "src/cascadia/TerminalControl/TermControl.cpp",
+          "sha256Lf": "7D09CD6E1D620668756D3DEF6434E03356E375FFBE3D4239550C0BF2DBC0AB23"
+        },
+        {
+          "path": "src/cascadia/TerminalControl/TermControl.h",
+          "sha256Lf": "9BAB42B1DED68932C8AA42F25E4C956725FBFA999BFCAB0FC153CFCA18EABF0E"
+        },
+        {
+          "path": "src/cascadia/TerminalControl/init.cpp",
+          "sha256Lf": "C491C30105350E7D9DE9625DBD2A7947921765B7A3F1DB84296B8C396EAB7C9F"
+        },
+        {
+          "path": "src/cascadia/TerminalSettingsEditor/MainPage.cpp",
+          "sha256Lf": "54145139745AD1BE18F31AC8DE70086887E2157D9E203D8FE92AAA2E483B6BE1"
+        },
+        {
+          "path": "src/cascadia/TerminalSettingsEditor/MainPage.xaml",
+          "sha256Lf": "B15C5AEAFC43ECFC4A131FAA0801787F5091FFA2130438AFCF846EA83826B771"
+        },
+        {
+          "path": "src/cascadia/TerminalSettingsEditor/Profiles_Base.cpp",
+          "sha256Lf": "6AF6DF5BCA72760779924B022E2441150DF4ECB9DEE38138B654B75D84E0B00E"
+        },
+        {
+          "path": "src/cascadia/TerminalSettingsEditor/Profiles_Base.xaml",
+          "sha256Lf": "E4BA155134BDF588B29A00EB830B888E3275137E012E58454AE9592001224DDB"
+        },
+        {
+          "path": "src/cascadia/TerminalSettingsEditor/Profiles_Terminal.xaml",
+          "sha256Lf": "E0B8F680AF95A7625CC42AA3131569F31084D9F0343DD48F8C6F5EFF06FCE747"
+        },
+        {
+          "path": "src/cascadia/TerminalSettingsEditor/init.cpp",
+          "sha256Lf": "19920B386C0CBD53C7504203E7103A169EB269A2779C016594CA12E226D3EEEA"
+        },
+        {
+          "path": "src/cascadia/TerminalSettingsModel/ActionMap.cpp",
+          "sha256Lf": "4E79A9B0E5A9AAE4B604D8D0F71F0E5526AAF8BEE595B4B50A0AA8D15D2B71D4"
+        },
+        {
+          "path": "src/cascadia/TerminalSettingsModel/ApplicationState.cpp",
+          "sha256Lf": "2AA419B6761104EAEBF12A57AD6D68A2121AA65907EB9DD5FEE7FB6DE7E7ADCA"
+        },
+        {
+          "path": "src/cascadia/TerminalSettingsModel/CascadiaSettings.cpp",
+          "sha256Lf": "28990BF0DF4BE4F15A94FC553F7B4810940382D111F6672BA1CD562BF25ED675"
+        },
+        {
+          "path": "src/cascadia/TerminalSettingsModel/CascadiaSettingsSerialization.cpp",
+          "sha256Lf": "98C3C2AFB2983F1F28A7594E197353FE61D73D1213529E968D34754D61D3540C"
+        },
+        {
+          "path": "src/cascadia/TerminalSettingsModel/FileUtils.cpp",
+          "sha256Lf": "66D0B1389597D6017A4E5C19EDBBBDE2F95E491956539705732F6FF429BB784F"
+        },
+        {
+          "path": "src/cascadia/TerminalSettingsModel/TerminalSettings.cpp",
+          "sha256Lf": "EE1DA35F6A3EF82780AB7C68907CA15EE2C12BAE9632CD60848196FF304928CD"
+        },
+        {
+          "path": "src/cascadia/TerminalSettingsModel/init.cpp",
+          "sha256Lf": "0D4C641A8A0959E992AA0E63B07CE23BD84DBFC0A190B6C6C6D91307E86D70C3"
+        },
+        {
+          "path": "src/cascadia/UnitTests_Control/Control.UnitTests.vcxproj",
+          "sha256Lf": "B68FDC207123D8B6EDDDD9BB85A50A827A4A378E206DF4914C2F2CEAE9ED2AC0"
+        },
+        {
+          "path": "src/cascadia/UnitTests_Control/ControlCoreTests.cpp",
+          "sha256Lf": "117AA5BEF46A9899F6685900074B17BC4C9564FE58A0FE0950B9C5E757FAC27F"
+        },
+        {
+          "path": "src/cascadia/UnitTests_SettingsModel/SettingsModel.UnitTests.vcxproj",
+          "sha256Lf": "9608A6A3727BEB3B538C7D60BBFEBA84624BD9DEFE9AB986938370B515614818"
+        },
+        {
+          "path": "src/cascadia/WindowsTerminal/AppHost.cpp",
+          "sha256Lf": "9A3EA249B261857F362A6AE1387DFF0C0A9DBC1275359158BC30A3C2F4B18C29"
+        },
+        {
+          "path": "src/cascadia/WindowsTerminal/AppHost.h",
+          "sha256Lf": "12D6F26CE43D0F8E74D146BDCA5D02F7A943B29F3224D446A74C6EDBE650692F"
+        },
+        {
+          "path": "src/cascadia/WindowsTerminal/WindowEmperor.cpp",
+          "sha256Lf": "462ADBD95F13A752D7278C31604BAADEEAFABB305126F4BEFED207614E063074"
+        },
+        {
+          "path": "src/cascadia/WindowsTerminal/WindowEmperor.h",
+          "sha256Lf": "589877F50FC9443C8E02862FE71846FE2655BE74DEB5259A8317ADE205F69533"
+        },
+        {
+          "path": "src/cascadia/WindowsTerminal/WindowsTerminal.rc",
+          "sha256Lf": "456FDE1492934278A76511F744F61F510343C2F4C6790D0FF7A9E26B5E622473"
+        },
+        {
+          "path": "src/cascadia/WindowsTerminal/WindowsTerminal.vcxproj",
+          "sha256Lf": "002B2DF888E1812C1104481B33B776B56ECAA34FED76F9CDCB02802654B40F6A"
+        },
+        {
+          "path": "src/cascadia/WindowsTerminal/main.cpp",
+          "sha256Lf": "F3A864C4FF3758793F641D21896B0542ED7F9561261F83F6A112F5A23C916BBC"
+        },
+        {
+          "path": "src/cascadia/ut_app/TerminalApp.UnitTests.vcxproj",
+          "sha256Lf": "AB9697A96EC36E92E8CB403BEC69C5CCE5FBB6AC87C5A3944641C4D75F90CE0A"
+        },
+        {
+          "path": "src/inc/WilErrorReporting.h",
+          "sha256Lf": "12A43E424FE92A12976BEA31187E38649F677D7A63CB867C1F0EFFFAF3999D87"
+        },
+        {
+          "path": "src/terminal/parser/tracing.cpp",
+          "sha256Lf": "32BFFE7C321CA16F2137F5B6FDE260A83C4D077A1450189BB671199C3772A4F9"
+        },
+        {
+          "path": "src/types/UiaTracing.cpp",
+          "sha256Lf": "F632CB632A0AD50DD974B0F8680D2DCFE8002EA99A9874573643EC6E0A3824B9"
+        }
+      ]
+    },
+    {
+      "input": "connector-task6.patch",
+      "sha256Lf": "8AEE1D9EE00E35F5D696BDE06C0AACADBE8F1CF790C9B95BD47372F668FE9F4B",
+      "outputs": [
+        {
+          "path": "src/cascadia/CascadiaPackage/Package-Dev.appxmanifest",
+          "sha256Lf": "85B5A0698C2CF3066971CB98FE5B3EEE68692248463A555AF9F2815FDBB263B2"
+        },
+        {
+          "path": "src/cascadia/LocalTests_TerminalApp/TerminalApp.LocalTests.vcxproj",
+          "sha256Lf": "9C000CEB53B6530FCA0E312732C4A74238782B40EA54DFE4CFBB06AC57F3CC57"
+        }
+      ]
+    },
+    {
+      "input": "connector-task6-fixtures.patch",
+      "sha256Lf": "82A2D6D6973DC4096029F00B4F5DD399BE29D75E7AC7D1550CDA8A6D513B5B09",
+      "outputs": [
+        {
+          "path": "src/cascadia/TerminalApp/TerminalPage.h",
+          "sha256Lf": "98223545AD1204E75BA6C5FEC715C6652E82C8CD715881F55C5AB33DB40EB402"
+        },
+        {
+          "path": "src/cascadia/LocalTests_TerminalApp/TerminalApp.LocalTests.vcxproj",
+          "sha256Lf": "23EFDC6C7AC800967CCE8CC62144CAC658786A8917CA9B705C61A3DACA2EE07E"
+        }
+      ]
+    },
+    {
+      "input": "connector-task6-transfers.patch",
+      "sha256Lf": "A1189F503908BEDBCC36369D421BB5DEE11DDB91BFF0A4E69ED6F726E43AA3A3",
+      "outputs": [
+        {
+          "path": "src/cascadia/TerminalApp/TerminalPage.cpp",
+          "sha256Lf": "F3A91EB7E8FE1F96A8256926D594A44DD38B98AC58357B6B54554E47BA72273A"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/TabManagement.cpp",
+          "sha256Lf": "A06E150E60C9C41A998984059F0D904CA8C5E9E0313FE8088EFA88A38D123578"
+        },
+        {
+          "path": "src/cascadia/CascadiaPackage/Package-Dev.appxmanifest",
+          "sha256Lf": "CD08D40A0F5E3C7D006EB3552114ED28D97BA50A49730BDA23B6F0BB28B0B831"
+        }
+      ]
+    },
+    {
+      "input": "connector-task6-transactions.patch",
+      "sha256Lf": "489A37E2229589DAA7D4992234A9FA7C7B2FF0BFFC1E8E10AB189DB3144C3606",
+      "outputs": [
+        {
+          "path": "src/cascadia/TerminalApp/TerminalWindow.h",
+          "sha256Lf": "191DB34542AB998B92B2CEB76378D3BD92A3D25497CFCB8EF7390852AA69E912"
+        },
+        {
+          "path": "src/cascadia/WindowsTerminal/WindowEmperor.h",
+          "sha256Lf": "A075B55B88880AE08766AE650B0A5CA01A63863B5AF5C74188E108ECAF449103"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/TerminalPage.h",
+          "sha256Lf": "29272A266F5C8A57EBB32B76AD9BABB2094F2D583A9A2E04EC9FA31B673C1207"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/TerminalPage.cpp",
+          "sha256Lf": "8657DE5F19D4B4FC24B2EB4D304D0579EE7F6C5B8CCEE2C096C4344B0F926E4D"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/Remoting.h",
+          "sha256Lf": "338A460A7117D104CB54A4E7954DBDCB78F472006040A4BDBD6B1A624418D38D"
+        },
+        {
+          "path": "src/cascadia/WindowsTerminal/AppHost.cpp",
+          "sha256Lf": "947FA2AFFCC16A49E53F9421A9CB52521675B39D5FFC06A0AFFD5D3CE9133CA4"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/TabManagement.cpp",
+          "sha256Lf": "B1F1E7E47E6E6CFF259A9AB209FFD144192AB5BD963A4C23B1B4CCFDCFE7799C"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/ContentManager.h",
+          "sha256Lf": "3A77107626D906FEDF02E0E242B4B5122D67F4C50BD2A26523F09424ACF3AC75"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/TerminalWindow.cpp",
+          "sha256Lf": "A2CDF9C66BB29F75365E73E3757D0D94B92B76BF25F3B42DDD7E42FA6A009275"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/TerminalPage.idl",
+          "sha256Lf": "63058A91E26CCC203626228A8FC97167DD0BF3C05D79F53CCA88F8C3A85FF2C9"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/ContentManager.cpp",
+          "sha256Lf": "E97A31D3EDA831A7BCA55E229C47A0DC0DCA7DD8BBB4F3AB4215877B2066A953"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/TerminalWindow.idl",
+          "sha256Lf": "D663334511B115E1EBE69CC262522F68E74C981F2CEA8578A09143FDDD6E3FFC"
+        },
+        {
+          "path": "src/cascadia/WindowsTerminal/WindowEmperor.cpp",
+          "sha256Lf": "203E29FD24C0A45EC732716005C5DF24343858289F94C0579C5C8F287CDF4A43"
+        },
+        {
+          "path": "src/cascadia/WindowsTerminal/AppHost.h",
+          "sha256Lf": "D5A85F223E4038310BA5A474C5DEDE30132C074537487FBB9340B5934A1EE077"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/Remoting.idl",
+          "sha256Lf": "D87F2A4D07CBBE7476FD4346E9A7F9E1B14F03224E588B20BEEDAB5A58918236"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/TerminalPaneContent.h",
+          "sha256Lf": "611398DF240428D06CEC3AC6B6D0D772874010F53831D265D6E69547F5EB8063"
+        },
+        {
+          "path": "src/cascadia/TerminalApp/TerminalPaneContent.cpp",
+          "sha256Lf": "B2B81DC97A4BEB447AD9D28444CC341A7B78062467BAC72921B8B0F1FAC51590"
+        }
+      ]
+    },
+    {
+      "sha256Lf": "46554D110AF8C28DD08B5F7CF0EF033474D54F9818865F1446CC0C6FB6D97569",
+      "outputs": [
+        {
+          "sha256Lf": "AE296D689485029284A748C6518E091C797F796642DF7DB234AC739A21D00764",
+          "path": "src/cascadia/TerminalApp/TerminalPage.h"
+        },
+        {
+          "sha256Lf": "43CDE2D8E5EB1A48CF708C998FE85B9806CCEA1DB13DC075D1600D399676BEB7",
+          "path": "src/cascadia/TerminalApp/TerminalPage.cpp"
+        },
+        {
+          "sha256Lf": "5656EBE638A651FC62000EE1F62958A84CA3BD6B0BBA21579DA723168B4920FD",
+          "path": "src/cascadia/TerminalApp/TerminalPage.xaml"
+        },
+        {
+          "sha256Lf": "1C254AB09243641893B9A1F12C300475A7DCAEA6F75C14E27D824FE281204F51",
+          "path": "src/cascadia/TerminalApp/TabManagement.cpp"
+        }
+      ],
+      "input": "connector-saved-commands.patch"
+    },
+    {
+      "input": "connector-version-8.0.3.patch",
+      "sha256Lf": "71200547D339A6C3ED95D3293DF6E1F5D73674641290BC8AD283314A5A78E3CC",
+      "outputs": [
+        {
+          "path": "custom.props",
+          "sha256Lf": "14D3DCF5EA546E052BE566C3D82251DAC52EAA4131034F084434D72F6BE7D7A0"
+        },
+        {
+          "path": "src/cascadia/CascadiaPackage/Package-Dev.appxmanifest",
+          "sha256Lf": "FD44E0AC0A230609A79828CF0C4988B84AAB3F8A295F28E909795C8577355715"
+        }
+      ]
+    },
+    {
+      "input": "connector-version-8.0.4.patch",
+      "sha256Lf": "BE59EFEF3DBD75FDC90036E6ABEFB782B602CF27539DBEECCD4C83AE188A61B5",
+      "outputs": [
+        {
+          "path": "src/cascadia/CascadiaPackage/Package-Dev.appxmanifest",
+          "sha256Lf": "A18FF824FFB4046743D3D734B1CA0CAE57367C1A7CF929C45D7A25477A490F90"
+        }
+      ]
+    },
+    {
+      "input": "connector-version-8.0.5.patch",
+      "sha256Lf": "2E0265CC2874184909F8E80960537D3DF832A6499EB451F5C1886E1DA6215AE0",
+      "outputs": [
+        {
+          "path": "src/cascadia/CascadiaPackage/Package-Dev.appxmanifest",
+          "sha256Lf": "57B20F8D892028DC5FF32760EA103A2D4461CCFDF0C7DFCB9CA8E7D9CBBE0FCA"
+        }
+      ]
+    },
+    {
+      "input": "connector-version-8.0.6.patch",
+      "sha256Lf": "9111439844081A40B80FE8869EF70AF30337B03596E92DE7045E52B27713177E",
+      "outputs": [
+        {
+          "path": "src/cascadia/CascadiaPackage/Package-Dev.appxmanifest",
+          "sha256Lf": "F1D4C0229999798B35A3EA74ECDCCC101170D59AF0BE76679E06C7191B181AAF"
+        }
+      ]
+    },
+    {
+      "input": "connector-version-8.0.7.patch",
+      "sha256Lf": "7361BA2DB682A0C69A65F8E67C0C93105F8459FB0A661D610435F83A404AC123",
+      "outputs": [
+        {
+          "path": "src/cascadia/CascadiaPackage/Package-Dev.appxmanifest",
+          "sha256Lf": "B8AFCC14EA518B62CB990CCAF86400B5B3E92AB459E7C6BC4D10FAF8574647B4"
+        }
+      ]
+    },
+    {
+      "input": "connector-localtests-fulltrust-host.patch",
+      "sha256Lf": "0061F786C1B9F46B04613C6810D34AE5A3D908A699A3F19AD094D36FE2D95E34",
+      "outputs": [
+        {
+          "path": "src/cascadia/LocalTests_TerminalApp/TestHostApp/Package.appxmanifest",
+          "sha256Lf": "3032577793AA4334146BE71DC2309BFD8ECA5090432359FC9A137DC52762668D"
+        },
+        {
+          "path": "src/cascadia/LocalTests_TerminalApp/TestHostApp/TestHostApp.vcxproj",
+          "sha256Lf": "6410BA22186B405056EAF80FC0AC5A8F946314F75568B6FB7498CDC6F8BA0833"
+        },
+        {
+          "path": "src/cascadia/LocalTests_TerminalApp/TestHostApp/UnitTestApp.xaml.cpp",
+          "sha256Lf": "C92335CEB7B97352D985AEDE5B738A1912A82CD8CF8CCEB23AC634F4525C23F8"
+        }
+      ]
+    },
+    {
+      "input": "connector-version-8.0.8.patch",
+      "sha256Lf": "DE0B36CBADFFB7765A1E35BF6620D6B82493891EB1FFA177A91AFC23BD56BAF9",
+      "outputs": [
+        {
+          "path": "src/cascadia/CascadiaPackage/Package-Dev.appxmanifest",
+          "sha256Lf": "74452F3864F3A3D37D8A1ADB18013F93340994CC93FF90A7469A0C133946421F"
+        }
+      ]
+    },
+    {
+      "input": "connector-saved-commands-editor.patch",
+      "sha256Lf": "622AE0525FD8965005994C37523A560B6A977711FB0DF8771E04064734585325",
+      "outputs": [
+        {
+          "path": "src/cascadia/TerminalApp/TerminalPage.cpp",
+          "sha256Lf": "3E4D50204C3C3601D3096AAF0A4550E453B19EF0E3AD25DB0468F31C7F1468C2"
+        }
+      ]
+    },
+    {
+      "input": "connector-version-8.0.9.patch",
+      "sha256Lf": "D9816412247AFFE44480BE76D794DE9ECE5E737AFF58363671143CF2A9BE5D6D",
+      "outputs": [
+        {
+          "path": "src/cascadia/CascadiaPackage/Package-Dev.appxmanifest",
+          "sha256Lf": "FEBCCE7B4B3ED616B120DD6481A64BFC82A349A27B87527E085EA9DAF00756D6"
+        }
+      ]
+    }
+  ],
+  "tools": {
+    "nuget": {
+      "fileName": "nuget-7.0.1.exe",
+      "sha256": "8DDC8CC04298FA08277EFDCA35373EB158F0C95F5BB1B15EFCAB2B62952028F6",
+      "signerThumbprint": "3F56A45111684D454E231CFDC4DA5C8D370F9816"
+    },
+    "msbuild": {
+      "path": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/MSBuild/Current/Bin/MSBuild.exe",
+      "fileVersion": "17.14.60.43110",
+      "sha256": "9FB50C5BFD8EA1DE1C66151B25E60B7D4F4F56873618DA98ABB54090FB21AA75"
+    },
+    "compiler": {
+      "path": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe",
+      "fileVersion": "19.44.35229.0",
+      "sha256": "FE251EF50A1545B1B0835EE17B1E785459712B38D79E45B5C1D3D28970A36619"
+    },
+    "compilerHostX86": {
+      "path": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.44.35207/bin/HostX86/x64/cl.exe",
+      "fileVersion": "19.44.35229.0",
+      "sha256": "391E2A9C6CCF038E4BBE7520774F090B2DD48DDDE514D0B8C6E48CEDB2346605"
+    },
+    "makeappx": {
+      "path": "C:/Program Files (x86)/Windows Kits/10/bin/10.0.22621.0/x64/MakeAppx.exe",
+      "fileVersion": "10.0.22621.5040",
+      "sha256": "1352D2B63187E67D4D8B7413047396D95EB262B9E7F25DEF70C7D22EA6D8625C"
+    },
+    "mrmSupport": {
+      "path": "C:/Program Files (x86)/Windows Kits/10/bin/10.0.22621.0/x86/MrmSupport.dll",
+      "fileVersion": "10.0.22621.5040",
+      "sha256": "FA3D128BFB0ECB2E36932C6648E3CF71C887B564EA3052E8A92D5D0B18BBC371"
+    }
+  },
+  "packagePublisher": "CN=TheConnector",
+  "noticeGeneration": {
+    "input": {
+      "path": "NOTICE.md",
+      "sha256Lf": "EDA68713A323CE866F46DD7309505450E9489780F9599C10718BE42D8A2E3419"
+    },
+    "script": {
+      "path": "build/scripts/Generate-ThirdPartyNotices.ps1",
+      "sha256Lf": "F8E32FFD93D97C18AC5CE587F4B1E2D2E3732BC33F39784C28AAAD107011B9EC"
+    },
+    "host": {
+      "path": "C:/Program Files/PowerShell/7/pwsh.exe",
+      "fileVersion": "7.6.6.500",
+      "sha256": "BFB46AF89433268872DDB43D1CA7A3F433452EE91ED356A9786940F90118E285"
+    },
+    "renderer": {
+      "path": "C:/Program Files/PowerShell/7/Microsoft.PowerShell.Commands.Utility.dll",
+      "sha256": "D156B47A70718A54D1B5691D0FF58663D11270BC94911D870AB2895648C1057D"
+    },
+    "output": {
+      "path": "src/cascadia/CascadiaPackage/NOTICE.html",
+      "sha256Lf": "2F03364DD3277226BCFA36C4529335CDC51F0BB340A7803D7B7BBD026F93BAE9"
+    }
+  }
+}
